@@ -387,15 +387,27 @@ import subprocess as _sp
 _FAST = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fastenum")
 
 
-def enumerate_fast(g: G, s: int, cap: float):
+def enumerate_fast(g: G, s: int, cap: float, jobs: int = 1):
     if not _os.path.exists(_FAST):
         _sp.run(["gcc", "-O2", "-o", _FAST, _FAST + ".c", "-lm"], check=True)
-    inp = f"{g.nv} {g.ne} {' '.join(map(str, g.src))} {' '.join(map(str, g.tgt))} {s} {cap!r}\n"
-    out = _sp.run([_FAST], input=inp, capture_output=True, text=True, check=True).stdout
+    base = f"{g.nv} {g.ne} {' '.join(map(str, g.src))} {' '.join(map(str, g.tgt))} {s} {cap!r} 0"
+    procs = [_sp.Popen([_FAST], stdin=_sp.PIPE, stdout=_sp.PIPE, text=True) for _ in range(jobs)]
+    for k, p in enumerate(procs):
+        p.stdin.write(f"{base} {k} {jobs}\n")
+        p.stdin.close()
+    outs = [p.stdout.read() for p in procs]
+    for p in procs:
+        if p.wait() != 0:
+            raise RuntimeError("fastenum failed")
+    total = sum(int(l.split()[1]) for o in outs for l in o.splitlines() if l.startswith("COUNT"))
+    out = "\n".join(l for o in outs for l in o.splitlines() if not l.startswith("COUNT"))
+    out += f"\nCOUNT {total}\n"
     pi = Pi1(g)
     enumerate_fast.last_count = 0
     res = []
     for line in out.splitlines():
+        if not line.strip():
+            continue
         if line.startswith("COUNT"):
             enumerate_fast.last_count = int(line.split()[1])
             continue

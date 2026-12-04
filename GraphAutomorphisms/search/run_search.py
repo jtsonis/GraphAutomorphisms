@@ -109,14 +109,14 @@ def name_graph(r, nv, es):
 # Deciding the conjecture for one graph
 # ---------------------------------------------------------------------------------------------
 
-def decide(g: G, max_extra=10, max_seconds=None, verbose=True):
+def decide(g: G, max_extra=10, max_seconds=None, verbose=True, jobs=1):
     t0 = time.time()
     n = g.ne
     row = dict(graph=g.name, rank=g.rank, V=g.nv, E=n, edges=g.edges_str())
     # step 1: minimal entry sum
     m, at_min = None, []
     for s in range(n + 1, n + 1 + max_extra):
-        at_min = enumerate_fast(g, s, 1e9)
+        at_min = enumerate_fast(g, s, 1e9, jobs=jobs)
         if at_min:
             m = s
             break
@@ -157,7 +157,7 @@ def decide(g: G, max_extra=10, max_seconds=None, verbose=True):
     for s in range(m + 1, S_star + 1):
         if max_seconds is not None and time.time() - t0 > max_seconds:
             break
-        found = enumerate_fast(g, s, lam_m_f)
+        found = enumerate_fast(g, s, lam_m_f, jobs=jobs)
         counts_all[s] = enumerate_fast.last_count
         for f in found:
             e = ex(f)
@@ -203,7 +203,14 @@ def main():
     ap.add_argument("--max-seconds", type=float, default=None)
     ap.add_argument("--only", default=None)
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--jobs", type=int, default=1)
+    ap.add_argument("--skip-complete", action="store_true",
+                    help="skip graphs already logged as complete in results/search_log.csv")
     a = ap.parse_args()
+    done = set()
+    if a.skip_complete and os.path.exists(LOG):
+        with open(LOG) as fh:
+            done = {r["graph"] for r in csv.DictReader(fh) if r["complete"] == "True"}
     for r in a.ranks:
         gs = graphs_of_rank(r)
         print(f"rank {r}: {len(gs)} graphs", flush=True)
@@ -213,7 +220,9 @@ def main():
                 continue
             if a.only and g.name != a.only:
                 continue
-            row, info = decide(g, max_seconds=a.max_seconds)
+            if g.name in done:
+                continue
+            row, info = decide(g, max_seconds=a.max_seconds, jobs=a.jobs)
             append_log(row)
             print(f"=> {g.name}: {row['verdict']}", flush=True)
             if info and info[0] is not None:

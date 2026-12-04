@@ -9,7 +9,10 @@
  * from power iteration on M + I, which is primitive because M is irreducible); undecided cases
  * are printed too, so nothing is lost.  Every printed map is re-checked exactly in Python.
  *
- * Input (stdin):  nv ne  src[0..ne-1]  tgt[0..ne-1]  S  CAP
+ * Input (stdin):  nv ne  src[0..ne-1]  tgt[0..ne-1]  S  CAP  [PRUNE [PART NPARTS]]
+ * PART/NPARTS: only vertex maps with index = PART mod NPARTS (for parallel runs).
+ * With PRUNE=1, partial assignments whose Collatz-Wielandt lower bound exceeds CAP + 1e-9 are
+ * skipped (sound: every completion has a larger Perron root); COUNT then counts survivors only.
  * Output: lines "M phi0 .. phi_{nv-1} | len e0-letters | len e1-letters ..." for reported maps,
  *         then "COUNT <irreducible train-track maps with entry sum S>".
  *
@@ -168,6 +171,44 @@ static void report(void) {
     printf("\n");
 }
 
+
+/* Sound lower bound on the spectral radius of the partial matrix whose rows 0..e are the images
+ * chosen so far (rows of unassigned edges are zero; cycles can only use assigned rows, so the
+ * spectral radius is that of the leading (e+1)x(e+1) block).  For any x >= 0 supported on a set
+ * S with (P x)_i >= c x_i for all i in S, Collatz-Wielandt gives rho(P) >= c.  We take x from
+ * power iteration and greedily shrink S, returning the best c found. */
+static int PRUNE = 0;
+static double partial_lower_bound(int e) {
+    int m = e + 1;
+    double P[MAXE][MAXE];
+    for (int i = 0; i < m; i++) for (int j = 0; j < m; j++) P[i][j] = 0;
+    for (int i = 0; i < m; i++) {
+        Path *p = &paths[choice[i]];
+        for (int k = 0; k < p->len; k++) { int j = p->l[k] >> 1; if (j < m) P[i][j] += 1.0; }
+    }
+    double x[MAXE], y[MAXE];
+    for (int i = 0; i < m; i++) x[i] = 1.0;
+    for (int it = 0; it < 40; it++) {
+        double nrm = 0;
+        for (int i = 0; i < m; i++) { double s = x[i]; for (int j = 0; j < m; j++) s += P[i][j] * x[j]; y[i] = s; nrm += s; }
+        for (int i = 0; i < m; i++) x[i] = y[i] / nrm;
+    }
+    int inS[MAXE]; for (int i = 0; i < m; i++) inS[i] = x[i] > 1e-300;
+    double best = 0;
+    for (int round = 0; round < m; round++) {
+        double c = 1e300; int worst = -1;
+        for (int i = 0; i < m; i++) if (inS[i]) {
+            double s = 0; for (int j = 0; j < m; j++) if (inS[j]) s += P[i][j] * x[j];
+            double r = s / x[i];
+            if (r < c) { c = r; worst = i; }
+        }
+        if (worst < 0) break;
+        if (c > best) best = c;
+        inS[worst] = 0;
+    }
+    return best;
+}
+
 static void rec(int e, int budget, unsigned covered) {
     if (e == ne) {
         if (budget != 0) return;
@@ -189,6 +230,7 @@ static void rec(int e, int budget, unsigned covered) {
         unsigned cov = covered | p->mask;
         if (popc(full & ~cov) > budget - L) continue;
         choice[e] = lst[i];
+        if (PRUNE && e >= 1 && partial_lower_bound(e) > CAP + 1e-9) continue;
         rec(e + 1, budget - L, cov);
     }
 }
@@ -198,6 +240,9 @@ int main(void) {
     for (int e = 0; e < ne; e++) scanf("%d", &src[e]);
     for (int e = 0; e < ne; e++) scanf("%d", &tgt[e]);
     scanf("%d %lf", &S, &CAP);
+    if (scanf("%d", &PRUNE) != 1) PRUNE = 0;
+    int PART = 0, NPARTS = 1;
+    if (scanf("%d %d", &PART, &NPARTS) != 2) { PART = 0; NPARTS = 1; }
     full = (ne == 32) ? 0xffffffffu : ((1u << ne) - 1);
     int maxlen = S - (ne - 1);
     if (maxlen > MAXL) { fprintf(stderr, "path too long\n"); return 1; }
@@ -205,6 +250,7 @@ int main(void) {
     long long tot = 1;
     for (int v = 0; v < nv; v++) tot *= nv;
     for (long long code = 0; code < tot; code++) {
+        if (code % NPARTS != PART) continue;
         long long c = code;
         for (int v = 0; v < nv; v++) { phi[v] = c % nv; c /= nv; }
         int ok = 1;

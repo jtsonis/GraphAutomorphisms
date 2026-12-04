@@ -62,9 +62,58 @@ minimum for the 3-rose and K₄). Its minimal entry sum is `n + 1 = 6`.
 * The Mathlib build cache host was blocked by the cloud environment's network; a dedicated
   environment allowing `cache.mathlib.org` and `releases.lean-lang.org` fixed it.
 
-### Next ideas
+### Next ideas (as of milestone 1)
 
 * Lean: a *family* theorem for loopless graphs — entry sum `n+1` forces stretch ≥ μₙ (root of
   `xⁿ − x − 1`) because a reduced length-2 path cannot cross the same non-loop edge twice; entry sum
   ≥ `n+2` forces it by Ham–Song. Hence Midas holds for every loopless graph with a sum-`(n+1)` map
   of stretch μₙ (e.g. `r3v3_01_01_02_02_12`).
+
+---
+
+## 2026-12-04 — Milestone 2: loopless graphs (Lean), the doubled triangle (Lean)
+
+### Proved in Lean (no `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound` only)
+
+* `Loopless.lean`
+  * `Loopless.rose_le_perronRoot_of_entrySum_succ` — an irreducible `ℕ`-matrix on `n ≥ 3` indices
+    with entry sum `n + 1` and all entries `≤ 1` has Perron root `≥ μ_n` (root of `xⁿ − x − 1`).
+    Proof: distance-to-the-branch-row potential `x_i = μ^(n−1−d(i))` is subinvariant
+    (Collatz–Wielandt); the case where both successors of the branch row are at distance `n − 1`
+    is impossible because `d` would then be a bijection onto `Fin n`.
+  * `Loopless.rose_le_perronRoot_of_large` — entry sum `≥ n + 2` gives Perron root `≥ μ_n`
+    (Ham–Song), on any index type.
+  * `Loopless.loopless_rose_le_stretchFactor` — **on every loopless graph with `n ≥ 3` edges, every
+    irreducible expanding train track map stretches by at least `μ_n`.** (Key point: on a loopless
+    graph a reduced edge path of length 2 cannot cross the same edge twice, so entry sum `n + 1`
+    forces all entries `≤ 1`.)
+  * `Loopless.midas_of_loopless` — **Midas holds for every loopless graph carrying an irreducible
+    train track map with entry sum `n + 1` and stretch `μ_n`.**
+* `DoubledTriangle.lean` — `midas_dtri`: **the Midas Conjecture for the doubled triangle**
+  (`r3v3_01_01_02_02_12`: triangle with both edges at one vertex doubled; rank 3, minimal stretch
+  `μ₅ ≈ 1.1673`), via an explicit train track map and its homotopy inverse.
+
+### What we learned / what failed
+
+* The loopless criterion is real but narrow: scanning every loopless graph of rank ≤ 4
+  (`results/loopless_scan.out`), the doubled triangle is the **only** one with an entry-sum-`(n+1)`
+  map at all. (An entry-sum-`(n+1)` map is an edge slide followed by a graph isomorphism, so
+  the graph must be isomorphic to one of its own edge slides.) The natural generalization (a
+  `k`-cycle with `k − 1` edges doubled) fails for `k = 4, 5`.
+* K₃,₃ and the prism have no entry-sum-`(n+1)` map. K₃,₃ has minimal entry sum 13 with minimal stretch
+  there equal to the **plastic number** (same as K₄ and the 3-rose); its complete check up to the
+  Ham–Song bound 20 is running (`results/run_K33.out`).
+* `search/gen_lean_instance.py` generates the whole Lean proof for any graph satisfying the
+  loopless criterion (tested: reproduces a compiling proof for the doubled triangle).
+
+### Next ideas
+
+* Generalize Tetrahedron.lean's kernel-checked finite-range enumeration into a generator. A Python
+  simulation of exactly the Lean certificate checks (`search/finite_range_sim.py`) shows all
+  leaves certify for three more rank-3 graphs: `r3v2_00_01_01_01` (S* = 6),
+  `r3v2_00_01_01_11` (S* = 7), `r3v3_00_01_02_12_12` (S* = 10, needs 6 train-track iterations).
+  The exact certificate needs entries that are sums of distinct powers of λ (single powers
+  suffice for K₄ but not here).
+* `r3v2_00_00_01_11` additionally needs a homotopy-equivalence refutation certificate: it has
+  irreducible train track maps with stretch 1.5214 < λ_m = golden ratio that are *not* homotopy
+  equivalences.
