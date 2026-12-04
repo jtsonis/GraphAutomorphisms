@@ -125,3 +125,18 @@ not attained at the smallest entry sum.
   train track (`notTTB`), or certified `≥ 181/100` by an integer Collatz–Wielandt vector
   (`certR`).
 * `not_midas : ¬ MidasConjecture cex` and `not_midasMatrix : ¬ MidasConjectureMatrix cex`.
+
+## Context: what the search covered
+
+Core graphs (connected, every vertex of valence ≥ 3) up to isomorphism, each checked
+exhaustively up to its Ham–Song bound:
+
+* **Rank 2:** the conjecture holds for the 2-rose and the 3-onion. The barbell has no
+  irreducible expanding train track map with entry sum ≤ 13.
+* **Rank 3:** it holds for 12 of the 15 graphs. `r3v4_00_01_12_13_23_23` is this counterexample.
+  The search stopped there, as instructed, so `r3v4_01_01_02_13_23_23` was not checked. `K₄` was
+  already proved in Lean (`Tetrahedron.lean`).
+
+So this is a smallest-rank counterexample. The rank-2 barbell is the only possible exception,
+and there the conjecture would hold vacuously if it has no train track map at all. Like the
+barbell, the counterexample graph has a separating edge (the bridge `e1`).

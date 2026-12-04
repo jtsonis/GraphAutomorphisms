@@ -192,3 +192,13 @@ So the least stretch is not attained at the least entry sum.
   It is needed for `r3v2_00_00_01_11`, where non-equivalences beat the golden ratio. That graph
   also needs the new homotopy criterion, since its minimal maps are not vertex-bijective.
 * `LoopTriangle.lean` (`r3v3_00_01_02_12_12`, 582k leaves) builds slowly (> 30 min).
+
+### Next ideas (after the counterexample)
+
+* Understand the mechanism: the counterexample graph has a bridge, and the minimal-entry-sum maps
+  (tribonacci) lose to an entry-sum-11 map (2cos(π/7)). Do bridgeless graphs satisfy Midas? Every
+  bridgeless graph searched (ranks 2–3, and rank 4 as far as it ran) satisfied it.
+* Finish the search on `r3v4_01_01_02_13_23_23` and rank 4 (rank 4 was partly done before the stop;
+  all graphs completed there hold), restricted to bridgeless graphs, to test that guess.
+* `LoopTriangle.lean` (Midas for `r3v3_00_01_02_12_12`) is generated and simulated; its kernel
+  check is very slow (~40+ min) and was building at the end of this session.
