@@ -358,17 +358,70 @@ def candE (φ : Fin 2 → Fin 2) (e : Fin 4) (k : ℕ) : List (List (Fin 4 × Bo
 def listE (L : List (List (Fin 4 × Bool))) : Fin 4 → List (Fin 4 × Bool) :=
   fun i => L.getD i.val []
 
-/-- Run `chk` on every covering candidate with vertex map `φ` and entry sum `≤ 6`. -/
-def checkPhi (φ : Fin 2 → Fin 2) : Bool :=
-  (candE φ 0 (3)).all fun l0 =>
+/-- Run `chk` on every covering candidate with vertex map `φ`, first edge image `l0` and entry
+sum `≤ 6`. -/
+def rest (φ : Fin 2 → Fin 2) (l0 : List (Fin 4 × Bool)) : Bool :=
   (candE φ 1 (4 - l0.length)).all fun l1 =>
   (candE φ 2 (5 - l0.length - l1.length)).all fun l2 =>
   (candE φ 3 (6 - l0.length - l1.length - l2.length)).all fun l3 =>
     !FiniteRange.coverB (n := 4) (FiniteRange.maskAll (listE [l0, l1, l2, l3])) || chk (listE [l0, l1, l2, l3])
 
+/-- Run `chk` on every covering candidate with vertex map `φ` and entry sum `≤ 6`. -/
+def checkPhi (φ : Fin 2 → Fin 2) : Bool := (candE φ 0 3).all (rest φ)
+
+/-- The candidates for the first edge image numbered `s … s + t - 1`. -/
+def blk (φ : Fin 2 → Fin 2) (s t : ℕ) : Bool := (((candE φ 0 3).drop s).take t).all (rest φ)
+
+lemma blk_split (φ : Fin 2 → Fin 2) (s t : ℕ) (h1 : blk φ s t = true)
+    (h2 : ((candE φ 0 3).drop (s + t)).all (rest φ) = true) :
+    ((candE φ 0 3).drop s).all (rest φ) = true := by
+  rw [← List.take_append_drop t ((candE φ 0 3).drop s), List.all_append, List.drop_drop]
+  rw [blk] at h1
+  rw [h1, Bool.true_and]
+  simpa [Nat.add_comm] using h2
+
+lemma tail_nil (φ : Fin 2 → Fin 2) (N : ℕ) (h : (candE φ 0 3).length ≤ N) :
+    ((candE φ 0 3).drop N).all (rest φ) = true := by
+  rw [List.drop_eq_nil_of_le h]
+  rfl
+
+theorem blk_0_0_0 : blk ![0, 0] 0 36 = true := by
+  decide +kernel
+
+theorem check_0_0 : checkPhi ![0, 0] = true := by
+  have h := (blk_split ![0, 0] 0 36 blk_0_0_0 (tail_nil ![0, 0] 36 (by decide +kernel)))
+  simpa [checkPhi] using h
+
+theorem blk_0_1_0 : blk ![0, 1] 0 7 = true := by
+  decide +kernel
+
+theorem blk_0_1_1 : blk ![0, 1] 7 29 = true := by
+  decide +kernel
+
+theorem check_0_1 : checkPhi ![0, 1] = true := by
+  have h := (blk_split ![0, 1] 0 7 blk_0_1_0 (blk_split ![0, 1] 7 29 blk_0_1_1 (tail_nil ![0, 1] 36 (by decide +kernel))))
+  simpa [checkPhi] using h
+
+theorem blk_1_0_0 : blk ![1, 0] 0 24 = true := by
+  decide +kernel
+
+theorem check_1_0 : checkPhi ![1, 0] = true := by
+  have h := (blk_split ![1, 0] 0 24 blk_1_0_0 (tail_nil ![1, 0] 24 (by decide +kernel)))
+  simpa [checkPhi] using h
+
+theorem blk_1_1_0 : blk ![1, 1] 0 24 = true := by
+  decide +kernel
+
+theorem check_1_1 : checkPhi ![1, 1] = true := by
+  have h := (blk_split ![1, 1] 0 24 blk_1_1_0 (tail_nil ![1, 1] 24 (by decide +kernel)))
+  simpa [checkPhi] using h
+
 set_option maxHeartbeats 10000000 in
+/-- **The exhaustive check**, one kernel computation per vertex map (separate declarations, so
+that the kernel's caches are freed in between). -/
 theorem checkPhi_all (v0 v1 : Fin 2) : checkPhi ![v0, v1] = true := by
-  fin_cases v0 <;> fin_cases v1 <;> decide +kernel
+  fin_cases v0 <;> fin_cases v1
+  exacts [check_0_0, check_0_1, check_1_0, check_1_1]
 
 theorem leaf (g : GraphMap graph) (h : matrixEntrySum g.transitionMatrix ≤ 6) :
     FiniteRange.coverB (n := 4) (FiniteRange.maskAll g.emap) = false ∨ chk g.emap = true := by
@@ -387,7 +440,7 @@ theorem leaf (g : GraphMap graph) (h : matrixEntrySum g.transitionMatrix ≤ 6) 
     fin_cases v <;> rfl
   have hc := checkPhi_all (g.vmap 0) (g.vmap 1)
   rw [hφ] at hc
-  simp only [checkPhi, List.all_eq_true] at hc
+  simp only [checkPhi, rest, List.all_eq_true] at hc
   have hleaf := hc _ (mem 0 _ (by omega) (by omega)) _ (mem 1 _ (by omega) (by omega)) _ (mem 2 _ (by omega) (by omega)) _ (mem 3 _ (by omega) (by omega))
   have hE : listE [g.emap 0, g.emap 1, g.emap 2, g.emap 3] = g.emap := by
     funext i

@@ -206,6 +206,49 @@ def emit(g, key, I):
     gvm = ", ".join(f"g.vmap {i}" for i in range(V))
     gem = ", ".join(f"g.emap {i}" for i in range(n))
     hp_expr = lean_poly(c)
+    # ---- split the enumeration into kernel checks of at most BLOCK leaves each ----
+    BLOCK = 3000
+    phis = list(itertools.product(range(V), repeat=V))
+
+    def count_leaves(cand, k, budget):
+        if k == n:
+            return 1
+        tot = 0
+        for pp in cand[k]:
+            if len(pp) > budget - (n - 1 - k):
+                break
+            tot += count_leaves(cand, k + 1, budget - len(pp))
+        return tot
+
+    lemmas, phi_names = [], []
+    for t in phis:
+        tn = "_".join(map(str, t))
+        tl = ", ".join(map(str, t))
+        cand = [paths[(t[g.src[e]], t[g.tgt[e]])] for e in range(n)]
+        c0 = [pp for pp in cand[0] if len(pp) <= L]
+        counts = [count_leaves(cand, 1, S - len(pp)) for pp in c0]
+        blocks, start, acc = [], 0, 0
+        for i, cnt in enumerate(counts):
+            if acc + cnt > BLOCK and i > start:
+                blocks.append((start, i - start))
+                start, acc = i, 0
+            acc += cnt
+        if start < len(c0):
+            blocks.append((start, len(c0) - start))
+        names = []
+        for bi, (st, ln) in enumerate(blocks):
+            nm = f"blk_{tn}_{bi}"
+            names.append((nm, st, ln))
+            lemmas.append(f"theorem {nm} : blk ![{tl}] {st} {ln} = true := by\n  decide +kernel")
+        proof = f"(tail_nil ![{tl}] {len(c0)} (by decide +kernel))"
+        for nm, st, ln in reversed(names):
+            proof = f"(blk_split ![{tl}] {st} {ln} {nm} {proof})"
+        lemmas.append(f"theorem check_{tn} : checkPhi ![{tl}] = true := by\n"
+                      f"  have h := {proof}\n  simpa [checkPhi] using h")
+        phi_names.append(f"check_{tn}")
+    phi_names = ", ".join(phi_names)
+    phi_lemmas = "\n\n".join(lemmas)
+    rest_s = "\n".join(nest[1:])
 
     return f'''import FiniteRange
 
@@ -529,14 +572,39 @@ def candE (φ : Fin {V} → Fin {V}) (e : Fin {n}) (k : ℕ) : List (List (Fin {
 def listE (L : List (List (Fin {n} × Bool))) : Fin {n} → List (Fin {n} × Bool) :=
   fun i => L.getD i.val []
 
-/-- Run `chk` on every covering candidate with vertex map `φ` and entry sum `≤ {S}`. -/
-def checkPhi (φ : Fin {V} → Fin {V}) : Bool :=
-{nest_s}
+/-- Run `chk` on every covering candidate with vertex map `φ`, first edge image `l0` and entry
+sum `≤ {S}`. -/
+def rest (φ : Fin {V} → Fin {V}) (l0 : List (Fin {n} × Bool)) : Bool :=
+{rest_s}
     !FiniteRange.coverB (n := {n}) (FiniteRange.maskAll (listE [{llist}])) || chk (listE [{llist}])
 
+/-- Run `chk` on every covering candidate with vertex map `φ` and entry sum `≤ {S}`. -/
+def checkPhi (φ : Fin {V} → Fin {V}) : Bool := (candE φ 0 {L}).all (rest φ)
+
+/-- The candidates for the first edge image numbered `s … s + t - 1`. -/
+def blk (φ : Fin {V} → Fin {V}) (s t : ℕ) : Bool := (((candE φ 0 {L}).drop s).take t).all (rest φ)
+
+lemma blk_split (φ : Fin {V} → Fin {V}) (s t : ℕ) (h1 : blk φ s t = true)
+    (h2 : ((candE φ 0 {L}).drop (s + t)).all (rest φ) = true) :
+    ((candE φ 0 {L}).drop s).all (rest φ) = true := by
+  rw [← List.take_append_drop t ((candE φ 0 {L}).drop s), List.all_append, List.drop_drop]
+  rw [blk] at h1
+  rw [h1, Bool.true_and]
+  simpa [Nat.add_comm] using h2
+
+lemma tail_nil (φ : Fin {V} → Fin {V}) (N : ℕ) (h : (candE φ 0 {L}).length ≤ N) :
+    ((candE φ 0 {L}).drop N).all (rest φ) = true := by
+  rw [List.drop_eq_nil_of_le h]
+  rfl
+
+{phi_lemmas}
+
 set_option maxHeartbeats 10000000 in
+/-- **The exhaustive check**, one kernel computation per vertex map (separate declarations, so
+that the kernel's caches are freed in between). -/
 theorem checkPhi_all ({" ".join(vs)} : Fin {V}) : checkPhi ![{", ".join(vs)}] = true := by
-  fin_cases {vs[0]} {fins} <;> decide +kernel
+  fin_cases {vs[0]} {fins}
+  exacts [{phi_names}]
 
 theorem leaf (g : GraphMap graph) (h : matrixEntrySum g.transitionMatrix ≤ {S}) :
     FiniteRange.coverB (n := {n}) (FiniteRange.maskAll g.emap) = false ∨ chk g.emap = true := by
@@ -552,7 +620,7 @@ theorem leaf (g : GraphMap graph) (h : matrixEntrySum g.transitionMatrix ≤ {S}
     fin_cases v <;> rfl
   have hc := checkPhi_all {" ".join(f"(g.vmap {i})" for i in range(V))}
   rw [hφ] at hc
-  simp only [checkPhi, List.all_eq_true] at hc
+  simp only [checkPhi, rest, List.all_eq_true] at hc
   have hleaf := hc {mems}
   have hE : listE [{gem}] = g.emap := by
     funext i

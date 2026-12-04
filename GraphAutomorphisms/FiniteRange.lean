@@ -478,6 +478,116 @@ theorem large_sound {S : ℕ} {lam : ℝ}
 
 end Check
 
+/-! ## Certificate 5: not a homotopy equivalence (homology mod 2) -/
+
+section HE
+
+variable {n V : ℕ}
+
+/-- The signed transition matrix of an edge assignment. -/
+def sgnD (E : Fin n → List (Fin n × Bool)) (i j : Fin n) : ℤ :=
+  (E i).foldr (fun a s => (if a.1 = j then (if a.2 then 1 else -1) else 0) + s) 0
+
+/-- A sum over `Fin n`, computed by a list (for the kernel). -/
+def sumL (f : Fin n → ℤ) : ℤ := ((List.finRange n).map f).sum
+
+lemma sumL_eq (f : Fin n → ℤ) : sumL f = ∑ i, f i := by
+  rw [sumL, Fin.sum_univ_def]
+
+/-- Some `w ∈ {0,1}ᴱ`, `h ∈ {0,1}ⱽ` have `A w ≡ δ h (mod 2)` (`A` the signed matrix, `δ` the
+coboundary) and `z · w` odd for a cycle `z` of `basis`: then `z` is not in the image of the
+induced map on `H₁`, so the map is not a homotopy equivalence. -/
+def notHEB (src tgt : Fin n → Fin V) (basis : List (Fin n → ℤ))
+    (E : Fin n → List (Fin n × Bool)) : Bool :=
+  anyVec [0, 1] n fun w => anyVec [0, 1] V fun h =>
+    (List.finRange n).all (fun e => decide ((sumL (fun j => sgnD E e j * w.getD j 0) -
+        (h.getD (tgt e) 0 - h.getD (src e) 0)) % 2 = 0)) &&
+      basis.any fun z => decide (sumL (fun e => z e * w.getD e 0) % 2 = 1)
+
+lemma sgnD_eq {src tgt : Fin n → Fin V} (g : GraphMap (mkGraph V n src tgt)) (i j : Fin n) :
+    sgnD g.emap i j = g.signedMatrix i j := by
+  show sgnD g.emap i j = (mkGraph V n src tgt).signedVec (g.emap i) j
+  unfold sgnD
+  induction g.emap i with
+  | nil => simp
+  | cons a l ih =>
+    rw [List.foldr_cons, ih, Graph.signedVec_cons]
+    rcases a with ⟨e, b⟩
+    by_cases he : e = j
+    · subst he; cases b <;> simp
+    · cases b <;> simp [he, Pi.single_apply, Ne.symm he]
+
+lemma notHEB_eq_false {src tgt : Fin n → Fin V} {basis : List (Fin n → ℤ)}
+    (hz : ∀ z ∈ basis, z ∈ (mkGraph V n src tgt).cycles) (g : GraphMap (mkGraph V n src tgt))
+    (hhe : g.IsHomotopyEquiv) : notHEB src tgt basis g.emap = false := by
+  rw [Bool.eq_false_iff]
+  intro hnot
+  obtain ⟨w, hw⟩ := anyVec_spec _ _ _ hnot
+  obtain ⟨h, hh⟩ := anyVec_spec _ _ _ hw
+  simp only [Bool.and_eq_true, List.all_eq_true, List.any_eq_true, decide_eq_true_eq] at hh
+  obtain ⟨hcong, z, hzb, hodd⟩ := hh
+  obtain ⟨c, hc, hcz⟩ := (g.cycles_bijOn hhe).surjOn (hz z hzb)
+  set W : Fin n → ℤ := fun j => w.getD j 0
+  set H : Fin V → ℤ := fun v => h.getD v 0
+  have hdiv : ∀ i, (2 : ℤ) ∣ (∑ j, g.signedMatrix i j * W j) - (H (tgt i) - H (src i)) := by
+    intro i
+    have := hcong i (List.mem_finRange i)
+    simp only [sumL_eq, sgnD_eq] at this
+    exact Int.dvd_of_emod_eq_zero this
+  have hbd : ∑ i, c i * (H (tgt i) - H (src i)) = 0 := by
+    have hb : ∀ v, (mkGraph V n src tgt).boundary c v = 0 := fun v => congrFun hc v
+    have : ∑ i, c i * (H (tgt i) - H (src i)) =
+        ∑ v, H v * (mkGraph V n src tgt).boundary c v := by
+      simp only [Graph.boundary, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      simp only [mul_sub, mul_ite, mul_one, mul_zero, Finset.sum_sub_distrib]
+      rw [Finset.sum_ite_eq, Finset.sum_ite_eq]
+      simp only [Finset.mem_univ, ite_true]
+      ring
+    rw [this]
+    simp [hb]
+  have hzW : ∑ e, z e * W e = ∑ i, c i * ((∑ j, g.signedMatrix i j * W j) -
+      (H (tgt i) - H (src i))) + ∑ i, c i * (H (tgt i) - H (src i)) := by
+    rw [← hcz]
+    simp only [Matrix.vecMul, dotProduct, mul_sub, Finset.sum_sub_distrib, sub_add_cancel,
+      Finset.sum_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  have h2 : (2 : ℤ) ∣ ∑ e, z e * W e := by
+    rw [hzW, hbd, add_zero]
+    exact Finset.dvd_sum fun i _ => dvd_mul_of_dvd_right (hdiv i) _
+  rw [sumL_eq] at hodd
+  have h0 : (∑ e, z e * W e) % 2 = 0 := Int.emod_eq_zero_of_dvd h2
+  have h1 : (∑ e, z e * W e) % 2 = 1 := hodd
+  rw [h0] at h1
+  exact absurd h1 (by norm_num)
+
+end HE
+
+/-! ## The leaf check with the homotopy-equivalence certificate -/
+
+section CheckHE
+
+variable {n V : ℕ} [NeZero n]
+
+/-- `check`, preceded by the homotopy-equivalence refutation `notHEB`. -/
+def checkHE (src tgt : Fin n → Fin V) (basis : List (Fin n → ℤ)) (m KT KR P Q d : ℕ) (c : List ℕ)
+    (ents : List (List ℕ)) (E : Fin n → List (Fin n × Bool)) : Bool :=
+  notHEB src tgt basis E || check m KT KR P Q d c ents E
+
+theorem checkHE_sound {src tgt : Fin n → Fin V} {basis : List (Fin n → ℤ)}
+    (hz : ∀ z ∈ basis, z ∈ (mkGraph V n src tgt).cycles) {m KT KR P Q d : ℕ} {c : List ℕ}
+    {ents : List (List ℕ)} {lam : ℝ}
+    (hQ : 0 < Q) (hlamR : lam ≤ (P : ℝ) / Q) (hlam1 : 1 ≤ lam) (hstep : LamStep d c lam)
+    (g : GraphMap (mkGraph V n src tgt)) (hg : g.IsIrreducibleTrainTrack)
+    (h : checkHE src tgt basis m KT KR P Q d c ents g.emap = true) :
+    m ≤ matrixEntrySum g.transitionMatrix ∧ lam ≤ g.stretchFactor hg := by
+  rw [checkHE, notHEB_eq_false hz g hg.homotopyEquiv, Bool.false_or] at h
+  exact check_sound hQ hlamR hlam1 hstep g hg h
+
+end CheckHE
+
 end FiniteRange
 
 end TrainTrack
