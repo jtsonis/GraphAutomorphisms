@@ -1,0 +1,26 @@
+name = "PerronFrobenius"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["PerronFrobenius"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = false
+linter.unusedVariables = false
+linter.unusedSimpArgs = false
+linter.unusedSectionVars = false
+linter.unnecessarySeqFocus = false
+linter.unusedTactic = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "PerronFrobenius"
+roots = ["PerronFrobenius", "Irreducible", 
+"HamSongLemma", "RoseTheorem", 
+"RootsAndPolynomials", "TrainTrack", 
+"MidasConjecture", "OnionTheorem", "Tetrahedron"]
