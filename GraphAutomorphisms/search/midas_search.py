@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+"""Exhaustive search for the Midas Conjecture on small graphs.
+
+Generalizes `k4search.py` (which handled only the tetrahedron K4) to an arbitrary finite graph
+in the sense of `TrainTrack.Graph` (loops and multiple edges allowed).
+
+For a graph G with n edges, we enumerate *all* graph maps f (in the sense of
+`TrainTrack.GraphMap`: a vertex map plus, for each edge, a nonempty reduced edge path between the
+images of its endpoints) whose total image length (= transition-matrix entry sum) is at most S,
+and keep exactly those that satisfy `GraphMap.IsIrreducibleTrainTrack`:
+
+* homotopy equivalence (induced map on pi_1 is an automorphism; checked by Stallings folding,
+  using that free groups are Hopfian),
+* train track (no iterate of an edge backtracks; checked by closing the set of turns taken by
+  edge images under the derivative map Df),
+* irreducible transition matrix, and expanding (Perron root > 1; for an irreducible matrix this is
+  equivalent to entry sum >= n + 1).
+
+**Completeness.** Let m be the minimal entry sum and lambda_m the smallest stretch factor among
+maps of entry sum m. By the Ham-Song lemma (`Ham_Song` in `HamSongLemma.lean`), any irreducible
+n x n matrix with Perron root rho and entry sum s satisfies rho^n >= s - n + 1. So a map with
+stretch < lambda_m must have s - n + 1 <= rho^n < lambda_m^n, i.e. s < lambda_m^n + n - 1.
+Searching all maps with s <= S* := ceil(lambda_m^n + n - 1) - 1 therefore *decides* the Midas
+Conjecture for G: it holds iff no map found has stretch strictly below lambda_m.
+
+Stretch factors are compared exactly: a float pre-screen, then exact comparison of the
+largest real roots of the characteristic polynomials (sympy) for every comparison that matters.
+
+Letters: forward (e, True) = 2e, backward (e, False) = 2e + 1; inverse letter is d ^ 1.
+"""
+from __future__ import annotations
+
+import itertools
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+
+
+# ---------------------------------------------------------------------------------------------
+# Graphs
+# ---------------------------------------------------------------------------------------------
+
+@dataclass
+class G:
+    name: str
+    nv: int
+    src: list[int]
+    tgt: list[int]
+
+    @property
+    def ne(self) -> int:
+        return len(self.src)
+
+    @property
+    def rank(self) -> int:
+        return self.ne - self.nv + 1
+
+    def start(self, d: int) -> int:
+        return self.src[d >> 1] if d % 2 == 0 else self.tgt[d >> 1]
+
+    def finish(self, d: int) -> int:
+        return self.tgt[d >> 1] if d % 2 == 0 else self.src[d >> 1]
+
+    def edges_str(self) -> str:
+        return " ".join(f"{s}-{t}" for s, t in zip(self.src, self.tgt))
+
+
+def inv_path(p):
+    return tuple(x ^ 1 for x in reversed(p))
+
+
+def reduced_paths(g: G, maxlen: int):
+    """paths[(u, w)] = reduced edge paths u -> w with 1 <= length <= maxlen (sorted by length)."""
+    paths = {(u, w): [] for u in range(g.nv) for w in range(g.nv)}
+    out = [[d for d in range(2 * g.ne) if g.start(d) == v] for v in range(g.nv)]
+    frontier = [((d,), g.finish(d)) for d in range(2 * g.ne)]
+    for length in range(1, maxlen + 1):
+        for p, w in frontier:
+            paths[(g.start(p[0]), w)].append(p)
+        if length == maxlen:
+            break
+        nxt = []
+        for p, w in frontier:
+            last = p[-1]
+            for d in out[w]:
+                if d != last ^ 1:
+                    nxt.append((p + (d,), g.finish(d)))
+        frontier = nxt
+    return paths
+
+
+# ---------------------------------------------------------------------------------------------
+# Homotopy equivalence: the induced endomorphism of pi_1 is onto (hence an automorphism)
+# ---------------------------------------------------------------------------------------------
+
+class Pi1:
+    """Spanning tree data for a connected graph, rooted at vertex 0."""
+
+    def __init__(self, g: G):
+        self.g = g
+        tree = set()
+        tpath = {0: ()}
+        stack = [0]
+        while stack:
+            v = stack.pop()
+            for d in range(2 * g.ne):
+                if g.start(d) == v and (d >> 1) not in tree and g.finish(d) not in tpath:
+                    tree.add(d >> 1)
+                    tpath[g.finish(d)] = tpath[v] + (d,)
+                    stack.append(g.finish(d))
+        assert len(tpath) == g.nv, "graph must be connected"
+        self.tree = tree
+        self.tpath = tpath
+        self.nontree = [e for e in range(g.ne) if e not in tree]
+        self.gen = {e: i + 1 for i, e in enumerate(self.nontree)}
+
+    def to_word(self, p):
+        st = []
+        for d in p:
+            e = d >> 1
+            if e in self.tree:
+                continue
+            x = self.gen[e] if d % 2 == 0 else -self.gen[e]
+            if st and st[-1] == -x:
+                st.pop()
+            else:
+                st.append(x)
+        return st
+
+
+def stallings_is_full(words, rank):
+    """Does the subgroup of F_rank generated by `words` equal F_rank? (Stallings folding.)"""
+    if rank == 0:
+        return True
+    parent = [0]
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    edges = []
+    for w in words:
+        if not w:
+            continue
+        cur = 0
+        for i, x in enumerate(w):
+            if i == len(w) - 1:
+                nv = 0
+            else:
+                nv = len(parent)
+                parent.append(nv)
+            edges.append((cur, x, nv))
+            edges.append((nv, -x, cur))
+            cur = nv
+    changed = True
+    while changed:
+        changed = False
+        out = {}
+        for (a, x, b) in edges:
+            a, b = find(a), find(b)
+            key = (a, x)
+            if key in out:
+                c = find(out[key])
+                if c != b:
+                    parent[max(b, c)] = min(b, c)
+                    changed = True
+            else:
+                out[key] = b
+    verts = {find(a) for (a, _, _) in edges}
+    if len(verts) != 1:
+        return False
+    labels = {x for (_, x, _) in edges}
+    return all(i in labels for i in range(1, rank + 1))
+
+
+def letter_image(emap, d):
+    return emap[d >> 1] if d % 2 == 0 else inv_path(emap[d >> 1])
+
+
+def map_path(emap, p):
+    out = []
+    for d in p:
+        out.extend(letter_image(emap, d))
+    return tuple(out)
+
+
+def is_homotopy_equiv(pi: Pi1, phi, emap):
+    g = pi.g
+    t = pi.tpath[phi[0]]
+    words = []
+    for e in pi.nontree:
+        loop = (map_path(emap, pi.tpath[g.src[e]]) + emap[e] +
+                inv_path(map_path(emap, pi.tpath[g.tgt[e]])))
+        words.append(pi.to_word(t + loop + inv_path(t)))
+    return stallings_is_full(words, g.rank)
+
+
+# ---------------------------------------------------------------------------------------------
+# Train track, irreducibility, Perron root
+# ---------------------------------------------------------------------------------------------
+
+def is_train_track(ne, emap):
+    Df = [letter_image(emap, d)[0] for d in range(2 * ne)]
+    turns = set()
+    for e in range(ne):
+        p = emap[e]
+        for a, b in zip(p, p[1:]):
+            turns.add((a ^ 1, b) if (a ^ 1) <= b else (b, a ^ 1))
+    seen = set()
+    stack = list(turns)
+    while stack:
+        t = stack.pop()
+        if t in seen:
+            continue
+        seen.add(t)
+        if t[0] == t[1]:
+            return False
+        a, b = Df[t[0]], Df[t[1]]
+        stack.append((a, b) if a <= b else (b, a))
+    return True
+
+
+def trans_matrix(ne, emap):
+    M = np.zeros((ne, ne), dtype=np.int64)
+    for e in range(ne):
+        for d in emap[e]:
+            M[e, d >> 1] += 1
+    return M
+
+
+def is_irreducible_masks(ne, emap):
+    succ = [0] * ne
+    for e in range(ne):
+        m = 0
+        for d in emap[e]:
+            m |= 1 << (d >> 1)
+        succ[e] = m
+    full = (1 << ne) - 1
+    for s in range(ne):
+        seen = succ[s]
+        frontier = seen
+        while frontier:
+            new = 0
+            f = frontier
+            while f:
+                low = f & -f
+                new |= succ[low.bit_length() - 1]
+                f ^= low
+            frontier = new & ~seen
+            seen |= new
+        if seen != full:
+            return False
+    return True
+
+
+def perron_float(M):
+    return float(max(np.linalg.eigvals(M.astype(float)).real))
+
+
+# ---------------------------------------------------------------------------------------------
+# Exact Perron roots
+# ---------------------------------------------------------------------------------------------
+
+import sympy as sp
+
+_X = sp.Symbol("x")
+
+
+def charpoly(M):
+    return sp.Matrix(M.tolist()).charpoly(_X).as_expr()
+
+
+def exact_perron(M):
+    """The Perron root as an exact sympy algebraic number (largest real root of charpoly)."""
+    p = sp.Poly(charpoly(M), _X)
+    roots = sp.real_roots(p)
+    return max(roots)
+
+
+def minpoly_str(r):
+    return str(sp.minimal_polynomial(r, _X))
+
+
+# ---------------------------------------------------------------------------------------------
+# Search
+# ---------------------------------------------------------------------------------------------
+
+@dataclass
+class Found:
+    total: int
+    lam: float
+    phi: tuple
+    emap: tuple
+
+
+def _mask(p):
+    m = 0
+    for d in p:
+        m |= 1 << (d >> 1)
+    return m
+
+
+def enumerate_maps(g: G, S: int, smin: int | None = None, on_found=None, stretch_cap=None,
+                   prune=False):
+    """Yield every irreducible expanding train-track homotopy equivalence of g with entry sum
+    in [smin, S]. If `stretch_cap` is given, only maps whose float stretch is < stretch_cap + 1e-9
+    are reported (all valid maps are still counted).
+
+    With `prune=True` (requires `stretch_cap`), partial assignments are cut off as soon as the
+    matrix of the rows assigned so far (other rows zero) has spectral radius > stretch_cap + 1e-9:
+    the Perron root is monotone in the entries, so every completion has stretch > stretch_cap.
+    Then `last_counts` only counts the valid maps that survive pruning."""
+    ne, nv = g.ne, g.nv
+    if smin is None:
+        smin = ne + 1
+    maxlen = S - (ne - 1)
+    paths = reduced_paths(g, maxlen)
+    pi = Pi1(g)
+    full = (1 << ne) - 1
+    counts = {}
+    # precompute masks / lengths
+    pinfo = {k: [(p, len(p), _mask(p)) for p in v]
+             for k, v in paths.items()}
+    for phi in itertools.product(range(nv), repeat=nv):
+        cand = [pinfo[(phi[g.src[e]], phi[g.tgt[e]])] for e in range(ne)]
+        if any(not c for c in cand):
+            continue
+        emap = [None] * ne
+        P = np.zeros((ne, ne))
+        cap = (stretch_cap + 1e-9) if prune else None
+
+        def rec(e, budget, covered):
+            if e == ne:
+                yield
+                return
+            rem = ne - e - 1
+            for p, L, msk in cand[e]:
+                if L + rem > budget:
+                    break  # candidates sorted by length
+                cov = covered | msk
+                # irreducibility: every edge must appear in some image, and each still-missing
+                # edge needs at least one of the remaining `budget - L` letters
+                missing = bin(full & ~cov).count("1")
+                if missing > budget - L:
+                    continue
+                emap[e] = p
+                if cap is not None:
+                    P[e, :] = 0
+                    for d in p:
+                        P[e, d >> 1] += 1
+                    if e >= 1 and max(abs(np.linalg.eigvals(P[:e + 1, :e + 1]))) > cap:
+                        continue
+                yield from rec(e + 1, budget - L, cov)
+            if cap is not None:
+                P[e, :] = 0
+
+        for _ in rec(0, S, 0):
+            tot = sum(len(p) for p in emap)
+            if tot < smin:
+                continue
+            em = tuple(emap)
+            if not is_irreducible_masks(ne, em):
+                continue
+            if not is_train_track(ne, em):
+                continue
+            if not is_homotopy_equiv(pi, phi, em):
+                continue
+            counts[tot] = counts.get(tot, 0) + 1
+            lam = perron_float(trans_matrix(ne, em))
+            if stretch_cap is None or lam < stretch_cap + 1e-9:
+                yield Found(tot, lam, phi, em)
+    enumerate_maps.last_counts = counts
+
+
+# ---------------------------------------------------------------------------------------------
+# C-accelerated enumeration (fastenum.c): irreducible train tracks with stretch < cap, then the
+# homotopy-equivalence test here.  `last_counts[s]` counts irreducible train-track maps found by
+# C *before* the homotopy-equivalence test (a superset of the valid maps).
+# ---------------------------------------------------------------------------------------------
+
+import os as _os
+import subprocess as _sp
+
+_FAST = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fastenum")
+
+
+def enumerate_fast(g: G, s: int, cap: float):
+    if not _os.path.exists(_FAST):
+        _sp.run(["gcc", "-O2", "-o", _FAST, _FAST + ".c", "-lm"], check=True)
+    inp = f"{g.nv} {g.ne} {' '.join(map(str, g.src))} {' '.join(map(str, g.tgt))} {s} {cap!r}\n"
+    out = _sp.run([_FAST], input=inp, capture_output=True, text=True, check=True).stdout
+    pi = Pi1(g)
+    enumerate_fast.last_count = 0
+    res = []
+    for line in out.splitlines():
+        if line.startswith("COUNT"):
+            enumerate_fast.last_count = int(line.split()[1])
+            continue
+        head, *rest = line[2:].split("|")
+        phi = tuple(int(x) for x in head.split())
+        emap = []
+        for chunk in rest[:g.ne]:
+            xs = [int(x) for x in chunk.split()]
+            assert xs[0] == len(xs) - 1
+            emap.append(tuple(xs[1:]))
+        emap = tuple(emap)
+        # re-check everything in Python (independent of the C code)
+        assert sum(len(p) for p in emap) == s
+        if not (is_irreducible_masks(g.ne, emap) and is_train_track(g.ne, emap)):
+            raise AssertionError("C/Python disagreement")
+        if not is_homotopy_equiv(pi, phi, emap):
+            continue
+        res.append(Found(s, perron_float(trans_matrix(g.ne, emap)), phi, emap))
+    return res
