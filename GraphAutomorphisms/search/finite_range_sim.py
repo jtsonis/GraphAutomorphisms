@@ -102,10 +102,12 @@ def lam_times(c, a):
     return out
 
 
-def cert_p(n, E, c):
+def cert_p(n, E, c, ents=None, used=None):
+    """ents: the allowed coefficient vectors (default: all nonzero 0/1 vectors), tried in the
+    same order as `FiniteRange.anyVec`; `used` collects the entries of successful vectors."""
     d = len(c)
     M = mat(n, E)
-    monos = [t for t in itertools.product((0, 1), repeat=d) if any(t)]
+    monos = ents if ents is not None else [t for t in itertools.product((0, 1), repeat=d) if any(t)]
     for V in itertools.product(monos, repeat=n):
         if sum(V[0]) == 0:
             continue
@@ -117,13 +119,17 @@ def cert_p(n, E, c):
                 ok = False
                 break
         if ok:
+            if used is not None:
+                for t in V:
+                    used[tuple(t)] = used.get(tuple(t), 0) + 1
             return True
     return False
 
 
-def simulate(g: G, m: int, S: int, c, P, Q, K_R=6, K_TT=4, verbose=True):
+def simulate(g: G, m: int, S: int, c, P, Q, K_R=6, K_TT=4, verbose=True, ents=None, used=None):
     n = g.ne
     paths = reduced_paths(g, S - (n - 1))
+    usedv = used
     stats = dict(leaves=0, uncovered=0, notIrr=0, notTT=0, certR=0, certP=0, fail=0)
     fails = []
     full = (1 << n) - 1
@@ -142,7 +148,7 @@ def simulate(g: G, m: int, S: int, c, P, Q, K_R=6, K_TT=4, verbose=True):
                     stats["notTT"] += 1
                 elif m <= used and cert_r(n, E, P, Q, K_R):
                     stats["certR"] += 1
-                elif m <= used and cert_p(n, E, c):
+                elif m <= used and cert_p(n, E, c, ents, usedv):
                     stats["certP"] += 1
                 else:
                     stats["fail"] += 1
