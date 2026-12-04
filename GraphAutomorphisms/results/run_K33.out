@@ -1,0 +1,10 @@
+rank 4: 111 graphs
+[K33] m=13 (432 maps), lambda_m=1.324717957 [x**3 - x - 1], Ham-Song bound S*=20
+   s=14: 1656 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=15: 8784 irreducible train tracks, 0 within float tolerance of lambda_m  (2s)
+   s=16: 37728 irreducible train tracks, 0 within float tolerance of lambda_m  (4s)
+   s=17: 188784 irreducible train tracks, 0 within float tolerance of lambda_m  (15s)
+   s=18: 590472 irreducible train tracks, 0 within float tolerance of lambda_m  (49s)
+   s=19: 2194056 irreducible train tracks, 0 within float tolerance of lambda_m  (231s)
+   s=20: 6875640 irreducible train tracks, 0 within float tolerance of lambda_m  (775s)
+=> K33: holds (exhaustive up to Ham-Song bound)

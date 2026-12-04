@@ -1,0 +1,142 @@
+rank 2: 3 graphs
+[rose2] m=3 (16 maps), lambda_m=1.618033989 [x**2 - x - 1], Ham-Song bound S*=3
+=> rose2: holds (exhaustive up to Ham-Song bound)
+=> r2v2_00_01_11: no map with entry sum <= 13
+[onion3] m=5 (12 maps), lambda_m=1.618033989 [x**2 - x - 1], Ham-Song bound S*=6
+   s=6: 72 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+=> onion3: holds (exhaustive up to Ham-Song bound)
+rank 3: 15 graphs
+[rose3] m=4 (336 maps), lambda_m=1.324717957 [x**3 - x - 1], Ham-Song bound S*=4
+=> rose3: holds (exhaustive up to Ham-Song bound)
+[r3v2_00_00_01_11] m=6 (32 maps), lambda_m=1.618033989 [x**2 - x - 1], Ham-Song bound S*=9
+   s=7: 448 irreducible train tracks, 32 within float tolerance of lambda_m  (0s)
+   s=8: 4480 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=9: 30528 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+=> r3v2_00_00_01_11: holds (exhaustive up to Ham-Song bound)
+[r3v2_00_01_01_01] m=6 (108 maps), lambda_m=1.395336994 [x**4 - 2*x - 1], Ham-Song bound S*=6
+=> r3v2_00_01_01_01: holds (exhaustive up to Ham-Song bound)
+[r3v2_00_01_01_11] m=6 (48 maps), lambda_m=1.465571232 [x**3 - x**2 - 1], Ham-Song bound S*=7
+   s=7: 560 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+=> r3v2_00_01_01_11: holds (exhaustive up to Ham-Song bound)
+[onion4] m=6 (480 maps), lambda_m=1.395336994 [x**4 - 2*x - 1], Ham-Song bound S*=6
+=> onion4: holds (exhaustive up to Ham-Song bound)
+[r3v3_00_01_01_12_22] m=9 (64 maps), lambda_m=1.618033989 [x**2 - x - 1], Ham-Song bound S*=15
+   s=10: 1248 irreducible train tracks, 32 within float tolerance of lambda_m  (0s)
+   s=11: 6048 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=12: 24592 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=13: 98896 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=14: 383216 irreducible train tracks, 0 within float tolerance of lambda_m  (4s)
+   s=15: 1374048 irreducible train tracks, 0 within float tolerance of lambda_m  (15s)
+=> r3v3_00_01_01_12_22: holds (exhaustive up to Ham-Song bound)
+[r3v3_00_01_02_11_22] m=8 (64 maps), lambda_m=1.618033989 [x**2 - x - 1], Ham-Song bound S*=15
+   s=9: 256 irreducible train tracks, 32 within float tolerance of lambda_m  (0s)
+   s=10: 1952 irreducible train tracks, 32 within float tolerance of lambda_m  (0s)
+   s=11: 8736 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=12: 37536 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=13: 141344 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=14: 512896 irreducible train tracks, 0 within float tolerance of lambda_m  (4s)
+   s=15: 1711552 irreducible train tracks, 0 within float tolerance of lambda_m  (14s)
+=> r3v3_00_01_02_11_22: holds (exhaustive up to Ham-Song bound)
+[r3v3_00_01_02_12_12] m=8 (24 maps), lambda_m=1.465571232 [x**3 - x**2 - 1], Ham-Song bound S*=10
+   s=9: 728 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=10: 4240 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+=> r3v3_00_01_02_12_12: holds (exhaustive up to Ham-Song bound)
+[r3v3_00_01_12_12_12] m=9 (120 maps), lambda_m=1.618033989 [x**2 - x - 1], Ham-Song bound S*=15
+   s=10: 1200 irreducible train tracks, 24 within float tolerance of lambda_m  (0s)
+   s=11: 6120 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=12: 27072 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=13: 103488 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=14: 400872 irreducible train tracks, 0 within float tolerance of lambda_m  (4s)
+   s=15: 1360992 irreducible train tracks, 0 within float tolerance of lambda_m  (14s)
+=> r3v3_00_01_12_12_12: holds (exhaustive up to Ham-Song bound)
+[r3v3_01_01_02_02_12] m=6 (16 maps), lambda_m=1.167303978 [x**5 - x - 1], Ham-Song bound S*=6
+=> r3v3_01_01_02_02_12: holds (exhaustive up to Ham-Song bound)
+[r3v4_00_01_12_12_23_33] m=9 (32 maps), lambda_m=1.618033989 [x**2 - x - 1], Ham-Song bound S*=22
+   s=10: 96 irreducible train tracks, 96 within float tolerance of lambda_m  (0s)
+   s=11: 448 irreducible train tracks, 128 within float tolerance of lambda_m  (0s)
+   s=12: 2016 irreducible train tracks, 64 within float tolerance of lambda_m  (0s)
+   s=13: 7232 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=14: 22080 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=15: 68096 irreducible train tracks, 0 within float tolerance of lambda_m  (2s)
+   s=16: 212064 irreducible train tracks, 0 within float tolerance of lambda_m  (6s)
+   s=17: 637088 irreducible train tracks, 0 within float tolerance of lambda_m  (19s)
+   s=18: 1858560 irreducible train tracks, 0 within float tolerance of lambda_m  (61s)
+   s=19: 5278592 irreducible train tracks, 0 within float tolerance of lambda_m  (183s)
+   s=20: 14753504 irreducible train tracks, 0 within float tolerance of lambda_m  (542s)
+rank 2: 3 graphs
+=> r2v2_00_01_11: no map with entry sum <= 13
+rank 3: 15 graphs
+[r3v4_00_01_12_12_23_33] m=9 (32 maps), lambda_m=1.618033989 [x**2 - x - 1], Ham-Song bound S*=22
+   s=10: 96 irreducible train tracks, 96 within float tolerance of lambda_m  (0s)
+   s=11: 448 irreducible train tracks, 128 within float tolerance of lambda_m  (0s)
+   s=12: 2016 irreducible train tracks, 64 within float tolerance of lambda_m  (0s)
+   s=13: 7232 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=14: 22080 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=15: 68096 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=16: 212064 irreducible train tracks, 0 within float tolerance of lambda_m  (3s)
+rank 2: 3 graphs
+=> r2v2_00_01_11: no map with entry sum <= 13
+rank 3: 15 graphs
+[r3v4_00_01_12_12_23_33] m=9 (32 maps), lambda_m=1.618033989 [x**2 - x - 1], Ham-Song bound S*=22
+   s=10: 96 irreducible train tracks, 96 within float tolerance of lambda_m  (0s)
+   s=11: 448 irreducible train tracks, 128 within float tolerance of lambda_m  (0s)
+   s=12: 2016 irreducible train tracks, 64 within float tolerance of lambda_m  (0s)
+   s=13: 7232 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=14: 22080 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=15: 68096 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=16: 212064 irreducible train tracks, 0 within float tolerance of lambda_m  (3s)
+   s=17: 637088 irreducible train tracks, 0 within float tolerance of lambda_m  (9s)
+   s=18: 1858560 irreducible train tracks, 0 within float tolerance of lambda_m  (32s)
+   s=19: 5278592 irreducible train tracks, 0 within float tolerance of lambda_m  (108s)
+   s=20: 14753504 irreducible train tracks, 0 within float tolerance of lambda_m  (370s)
+   s=21: 40322112 irreducible train tracks, 0 within float tolerance of lambda_m  (1022s)
+   s=22: 108250752 irreducible train tracks, 0 within float tolerance of lambda_m  (2284s)
+=> r3v4_00_01_12_12_23_33: holds (exhaustive up to Ham-Song bound)
+[r3v4_00_01_12_13_22_33] m=10 (96 maps), lambda_m=1.618033989 [x**2 - x - 1], Ham-Song bound S*=22
+   s=11: 576 irreducible train tracks, 96 within float tolerance of lambda_m  (0s)
+   s=12: 1632 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=13: 8160 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=14: 21696 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=15: 67008 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=16: 244608 irreducible train tracks, 0 within float tolerance of lambda_m  (3s)
+   s=17: 729216 irreducible train tracks, 0 within float tolerance of lambda_m  (8s)
+   s=18: 2097984 irreducible train tracks, 0 within float tolerance of lambda_m  (25s)
+   s=19: 6145344 irreducible train tracks, 0 within float tolerance of lambda_m  (74s)
+   s=20: 16902144 irreducible train tracks, 0 within float tolerance of lambda_m  (216s)
+   s=21: 45428928 irreducible train tracks, 0 within float tolerance of lambda_m  (601s)
+   s=22: 122522304 irreducible train tracks, 0 within float tolerance of lambda_m  (1709s)
+=> r3v4_00_01_12_13_22_33: holds (exhaustive up to Ham-Song bound)
+[r3v4_00_01_12_13_23_23] m=10 (16 maps), lambda_m=1.839286755 [x**3 - x**2 - x - 1], Ham-Song bound S*=43
+   s=11: 224 irreducible train tracks, 64 within float tolerance of lambda_m  (0s)
+=> r3v4_00_01_12_13_23_23: COUNTEREXAMPLE
+COUNTEREXAMPLE FOUND r3v4_00_01_12_13_23_23 (2, 1, 1, 2) ((8, 11), (5,), (3, 0, 2), (6, 9), (4,), (6, 9))
+rank 4: 111 graphs
+[rose4] m=5 (3456 maps), lambda_m=1.220744085 [x**4 - x - 1], Ham-Song bound S*=5
+=> rose4: holds (exhaustive up to Ham-Song bound)
+[r4v2_00_00_00_01_11] m=7 (192 maps), lambda_m=1.395336994 [x**4 - 2*x - 1], Ham-Song bound S*=9
+   s=8: 14976 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=9: 331776 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+=> r4v2_00_00_00_01_11: holds (exhaustive up to Ham-Song bound)
+[r4v2_00_00_01_01_01] m=7 (1200 maps), lambda_m=1.324717957 [x**3 - x - 1], Ham-Song bound S*=8
+   s=8: 48192 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+=> r4v2_00_00_01_01_01: holds (exhaustive up to Ham-Song bound)
+[r4v2_00_00_01_01_11] m=7 (32 maps), lambda_m=1.380277569 [x**4 - x**3 - 1], Ham-Song bound S*=9
+   s=8: 10560 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+   s=9: 143296 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+=> r4v2_00_00_01_01_11: holds (exhaustive up to Ham-Song bound)
+[r4v2_00_00_01_11_11] m=9 (512 maps), lambda_m=1.570147312 [x**5 - x**4 - x**2 - 1], Ham-Song bound S*=13
+   s=10: 269568 irreducible train tracks, 0 within float tolerance of lambda_m  (1s)
+   s=11: 2620160 irreducible train tracks, 0 within float tolerance of lambda_m  (4s)
+   s=12: 20408064 irreducible train tracks, 0 within float tolerance of lambda_m  (28s)
+   s=13: 138978304 irreducible train tracks, 0 within float tolerance of lambda_m  (210s)
+=> r4v2_00_00_01_11_11: holds (exhaustive up to Ham-Song bound)
+[r4v2_00_01_01_01_01] m=7 (1008 maps), lambda_m=1.290648801 [x**4 - x**3 + x**2 - x - 1], Ham-Song bound S*=7
+=> r4v2_00_01_01_01_01: holds (exhaustive up to Ham-Song bound)
+[r4v2_00_01_01_01_11] m=7 (240 maps), lambda_m=1.324717957 [x**3 - x - 1], Ham-Song bound S*=8
+   s=8: 7248 irreducible train tracks, 0 within float tolerance of lambda_m  (0s)
+=> r4v2_00_01_01_01_11: holds (exhaustive up to Ham-Song bound)
+[onion5] m=7 (3840 maps), lambda_m=1.290648801 [x**4 - x**3 + x**2 - x - 1], Ham-Song bound S*=7
+=> onion5: holds (exhaustive up to Ham-Song bound)
+[r4v3_00_00_01_01_12_22] m=11 (1664 maps), lambda_m=1.618033989 [x**2 - x - 1], Ham-Song bound S*=22
+   s=12: 321856 irreducible train tracks, 192 within float tolerance of lambda_m  (6s)
+   s=13: 3305856 irreducible train tracks, 64 within float tolerance of lambda_m  (39s)
