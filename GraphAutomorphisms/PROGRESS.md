@@ -301,3 +301,12 @@ So the least stretch is not attained at the least entry sum.
   with 4 loops: 71M assignments, so the kernel enumeration would need much better pruning than
   `FiniteRange` (e.g. prune by `notIrrB` on partial assignments).
 * Resume the rank-4 scan: 99 graphs left.
+
+## 2026-12-05 — LoopTriangle.lean verified and moved to main
+
+* `LoopTriangle.lean` (Midas **holds** for `r3v3_00_01_02_12_12`, the triangle with a loop and a
+  doubled edge) was on `wip/loop-triangle` because its build had never finished. It now builds:
+  `lake build LoopTriangle` takes about 56 min, single-threaded kernel enumeration of 137 blocks.
+  `#print axioms TrainTrack.LoopTriangle.midas` gives `propext`, `Classical.choice`,
+  `Quot.sound`. It is now on main and in the lakefile roots, so a full rebuild from scratch takes
+  about an hour longer.

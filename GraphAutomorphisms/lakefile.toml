@@ -23,4 +23,4 @@ name = "PerronFrobenius"
 roots = ["PerronFrobenius", "Irreducible", 
 "HamSongLemma", "RoseTheorem", 
 "RootsAndPolynomials", "TrainTrack", 
-"MidasConjecture", "OnionTheorem", "Tetrahedron", "Loopless", "DoubledTriangle", "FiniteRange", "ThetaLoop", "DoubleBarbell", "HomotopyInverse", "Counterexample", "GoldenMap", "Counterexample2"]
+"MidasConjecture", "OnionTheorem", "Tetrahedron", "Loopless", "DoubledTriangle", "FiniteRange", "ThetaLoop", "DoubleBarbell", "HomotopyInverse", "Counterexample", "GoldenMap", "Counterexample2", "LoopTriangle"]
