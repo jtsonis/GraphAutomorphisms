@@ -11,16 +11,31 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--jobs", type=int, default=2)
 ap.add_argument("--limit", type=int, default=1800)
 ap.add_argument("--no-stop", action="store_true", help="keep going after a counterexample")
+ap.add_argument("--reverse", action="store_true", help="largest graphs first (for a second, parallel run)")
 a = ap.parse_args()
 R = os.path.join(HERE, "..", "results")
-done = set()
-for f in ("search_log.csv", "search_log_2.csv"):
-    p = os.path.join(R, f)
-    if os.path.exists(p):
-        done |= {r["graph"] for r in csv.DictReader(open(p)) if r["complete"] == "True"}
-gs = sorted((g for g in graphs_of_rank(4) if g.name not in done), key=lambda g: (g.ne, g.name))
+def decided():
+    """graphs already decided (complete) or attempted (timeouts are logged in the .out files)"""
+    done = set()
+    for f in ("search_log.csv", "search_log_2.csv"):
+        p = os.path.join(R, f)
+        if os.path.exists(p):
+            done |= {r["graph"] for r in csv.DictReader(open(p)) if r["complete"] == "True"}
+    for f in os.listdir(R):
+        if f.startswith("rank4_decide2") and f.endswith(".out"):
+            for l in open(os.path.join(R, f)):
+                if l.startswith("=> "):
+                    done.add(l.split()[1].rstrip(":"))
+    return done
+
+
+done = decided()
+gs = sorted((g for g in graphs_of_rank(4) if g.name not in done), key=lambda g: (g.ne, g.name),
+            reverse=a.reverse)
 print(f"{len(gs)} rank-4 graphs to decide", flush=True)
 for g in gs:
+    if g.name in decided():  # a parallel run may have taken it
+        continue
     spec = f"{g.nv}; " + " ".join(f"{s}-{t}" for s, t in zip(g.src, g.tgt))
     try:
         out = subprocess.run([sys.executable, os.path.join(HERE, "decide2.py"), spec, "--name", g.name,
