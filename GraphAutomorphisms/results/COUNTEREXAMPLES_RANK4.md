@@ -29,7 +29,7 @@ Edges use letter encoding `2e` = `e` forward, `2e+1` = `e` backward. `φ` lists 
 |---|---|---|---|---|---|
 | `r4v3_00_00_01_11_12_22` | 0-0 0-0 0-1 1-1 1-2 2-2 | 10, tribonacci ≈ 1.83929 | 13, `2cos(π/7)` ≈ 1.80194 | `2cos(π/7)` (sums 13, 15) | **VERIFIED** (`COUNTEREXAMPLE_3.md`) |
 | `r4v3_00_00_01_12_12_22` | 0-0 0-0 0-1 1-2 1-2 2-2 | 10, ≈ 1.58439 (`x⁶−x⁵−x⁴+x³−x²−1`) | 11, ≈ 1.57015 (`x⁵−x⁴−x²−1`) | ≈ 1.57015 (sums 11, 12) | **VERIFIED** |
-| `r4v3_00_00_01_12_12_12` | 0-0 0-0 0-1 1-2 1-2 1-2 | 12, `2cos(π/7)` ≈ 1.80194 | 13, golden ≈ 1.61803 | golden (sum 13) | witness maps verified; exhaustive check running |
+| `r4v3_00_00_01_12_12_12` | 0-0 0-0 0-1 1-2 1-2 1-2 | 12, `2cos(π/7)` ≈ 1.80194 | 13, golden ≈ 1.61803 | golden (sum 13) | **VERIFIED** |
 | `r4v4_00_00_01_12_12_23_33` | 0-0 0-0 0-1 1-2 1-2 2-3 3-3 | 14, ≈ 1.72950 (`x⁶−x⁵−x⁴+x³−3x²+2x−2`) | 15, golden ≈ 1.61803 | golden (sum 15) | pending |
 
 All four graphs have two loops at `v0` attached by a bridge.
@@ -54,3 +54,24 @@ and a loop `e5` at `v2`.
   `VERIFIED` (`results/verify_r4v3_00_00_01_12_12_22.out`).
 * matenum3 finds stretch below `λ_m` only at `≈ 1.5701473`: 128 maps at entry sum 11 and 64 at
   entry sum 12.
+
+## `r4v3_00_00_01_12_12_12`: verified
+
+The graph has two loops at `v0` (`e0`, `e1`), the bridge `e2 : v0 → v1`, and a triple edge
+`e3, e4, e5 : v1 → v2`.
+
+* **Witness `f`** (entry sum 13). `φ = (1, 2, 1)`, edge map
+  `((5, 2, 4), (5, 0, 4), (6,), (9,), (11,), (7, 5, 0, 4))`, that is,
+
+      e0 ↦ ē2 e1 e2,  e1 ↦ ē2 e0 e2,  e2 ↦ e3,  e3 ↦ ē4,  e4 ↦ ē5,  e5 ↦ ē3 ē2 e0 e2
+
+  Its characteristic polynomial is `x (x + 1)(x² + 1)(x² − x − 1)`, so the stretch is the
+  **golden ratio**. The images of the free basis on `π₁` are `x2, x1, x4⁻¹ x3, x1 x3`.
+* **Minimal entry sum 12.** There are 960 valid maps there, and the least stretch is
+  `2cos(π/7) ≈ 1.8019377`. An example: `φ = (2, 1, 0)`,
+  `((7, 8), (7, 10), (9,), (8, 11, 5, 0), (5, 2), (5,))`.
+* **Independent exhaustive check** of entry sums `≤ 12`: 28 839 468 assignments survive the
+  cuts (332 406 516 partial assignments were cut). 960 of them are irreducible with stretch
+  `≤ λ_f`, and **0** of those are train tracks. `VERIFIED`
+  (`results/verify_r4v3_00_00_01_12_12_12.out`).
+* matenum3 finds stretch below `λ_m` only at the golden ratio: 96 maps, all at entry sum 13.

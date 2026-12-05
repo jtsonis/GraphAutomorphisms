@@ -9,3 +9,6 @@ f_min (minimal entry sum): phi=(2, 1, 0) emap=((7, 8), (7, 10), (9,), (8, 11, 5,
   irreducible: True   train track (turns): True   (iterates k<=8): True
   homotopy equivalence (Nielsen): True   pi_1 images: [[3], [4], [-3, 2, -1, 4], [-3, -1, 4]]
   charpoly: (x + 1)*(x**2 + 1)*(x**3 - x**2 - 2*x + 1)   Perron root in [1, 2] ~ 1.8019377358
+exhaustive check, entry sums <= 12: {'cut': 332406516, 'assignments': 28839468, 'irreducible': 960, 'below': 960, 'below_tt': 0, 'below_tt_he': 0, 'undecided': 0}
+  homotopy-equivalence cases decided by Stallings folding (Nielsen stuck): {True: 0, False: 0}
+VERIFIED
