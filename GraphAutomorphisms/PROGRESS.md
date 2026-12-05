@@ -202,3 +202,45 @@ So the least stretch is not attained at the least entry sum.
   all graphs completed there hold), restricted to bridgeless graphs, to test that guess.
 * `LoopTriangle.lean` (Midas for `r3v3_00_01_02_12_12`) is generated and simulated; its kernel
   check is very slow (~40+ min) and was building at the end of this session.
+
+## 2026-12-05 — Milestone 5: complete picture on the counterexample graph
+
+### What was done
+* **Minimal stretch on `r3v4_00_01_12_13_23_23` is the golden ratio `(1+√5)/2`.** It is attained by
+  exactly 32 maps (8 transition matrices, at entry sums 12 and 13), well below the
+  entry-sum-11 witness `2cos(π/7)`. Details and tables are in `results/COUNTEREXAMPLES.md`.
+* **New method: complete search by stretch, with no entry-sum bound.**
+  * `search/min_stretch_enum.c` enumerates, per vertex map, every strongly connected integer matrix
+    with Perron root `≤ CAP` whose rows are supported on edge sets that could be paths. It prunes
+    with Collatz–Wielandt lower bounds, which are monotone in the entries.
+  * `search/min_stretch_realize.py` realizes the rows as reduced paths with exact edge counts, then
+    tests train track and homotopy equivalence.
+  * This avoids the Ham–Song bound (`S* = 39` here, out of reach by entry-sum enumeration). Runtime
+    is about 25 min on 4 cores per cap.
+* **Results.**
+  * `CAP = 1.6`: 0 valid maps.
+  * `CAP = (1+√5)/2`: exactly the 32 golden-ratio maps.
+  * Cross-check: an independent entry-sum scan with `fastenum` (sums 11–20, cap `2cos(π/7)`) finds
+    the same 32 maps.
+* **Minimal entry sum is 10.** It is attained by exactly 16 maps (4 matrices), all with stretch
+  equal to the tribonacci constant.
+* `search/verify_min_stretch.py` independently re-checks all 48 maps (32 + 16) with exact
+  arithmetic: `VERIFIED`.
+
+### Caveats / what failed
+* The first matrix-enumeration run was single-threaded and hit the 30-minute background limit;
+  rerun split into 4 parts.
+* The golden-ratio maps send the loop `a` to a conjugate of itself. So the outer automorphism is
+  reducible, although the transition matrix is irreducible. This is admissible for the conjecture
+  as formalized. Under a variant requiring fully irreducible automorphisms, this graph would need
+  re-checking.
+* The minimal-stretch result relies on floating-point pruning (margin `1e-6`). It is not
+  kernel-checked.
+
+### Next ideas
+* Lean: prove that one golden-ratio map is an irreducible expanding train track homotopy
+  equivalence with stretch `< 1.62`. Together with `stretch_ge_of_le_ten`, this gives a
+  kernel-checked counterexample with a much larger gap.
+* A subagent (branch `second-counterexample`) is searching for a second counterexample graph:
+  `r3v4_01_01_02_13_23_23`, the barbell, then rank 4, using a generalized version of the matrix
+  method.

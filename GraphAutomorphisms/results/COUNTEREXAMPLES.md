@@ -6,6 +6,10 @@ implementation (`search/verify_counterexample.py`, exact arithmetic), and **prov
 `propext`, `Classical.choice`, `Quot.sound` only; no `sorry`). The conjecture's statement was not
 changed.
 
+Later, the complete picture on this graph was determined (see the section on minimal stretch and
+minimal entry sum below). The minimal stretch is the golden ratio, attained at entry sums 12 and 13.
+The minimal entry sum is 10, where every map stretches by the tribonacci constant.
+
 > **Midas Conjecture** (`MidasConjecture.lean`). Among the irreducible expanding train track maps
 > (homotopy equivalences) of a graph `G`, some map has both the smallest transition-matrix entry
 > sum and the smallest stretch factor.
@@ -89,6 +93,93 @@ Suppose some map `f₀` had both the minimal entry sum and the minimal stretch.
 
 So no such `f₀` exists, and **`MidasConjecture` fails for this graph.** The smallest stretch is
 not attained at the smallest entry sum.
+
+## The whole picture on this graph: minimal stretch and minimal entry sum
+
+Later searches (2026-12-04/05) settled both extremes on this graph. They show that the map `f` above is not even
+the best witness. Edges are named in the order `a, b, c, d, e, f` = `e0, …, e5` (`a` is the loop, `b` the bridge).
+The transition matrix has rows `a…f`, where row `x` counts the edges crossed by the image of `x`. A vertex map is
+written as the images of `v0 v1 v2 v3`.
+
+### Minimal stretch factor: the golden ratio `(1+√5)/2 ≈ 1.618034`
+
+**No valid map has stretch below the golden ratio, and exactly 32 maps (8 matrices) attain it.**
+How this was established:
+
+* `search/min_stretch_enum.c` (first stage) lists, for each of the 256 vertex maps, every
+  nonnegative integer matrix that satisfies all of the following:
+  * row `i` is supported on a connected edge set joining the images of `src(i)` and `tgt(i)`;
+  * the matrix is strongly connected;
+  * its Perron root is `≤ CAP`.
+
+  The pruning is by Collatz–Wielandt lower bounds, which are monotone in the entries.
+  **No entry-sum bound is used.** In a strongly connected matrix every entry lies on a cycle, so
+  raising any entry eventually pushes the Perron root above `CAP`.
+* `search/min_stretch_realize.py` (second stage) realizes each row as reduced edge paths with
+  exactly those edge counts. It then tests train track, homotopy equivalence and irreducibility.
+* `CAP = 1.6`: 152 830 candidate matrices, 16 realizable by paths, **0 valid maps**
+  (`results/min_stretch_below_1p6.out`).
+* `CAP = (1+√5)/2`: 294 662 candidate matrices, 32 realizable, **32 valid maps, all with stretch
+  exactly `(1+√5)/2`** (`results/min_stretch_golden.out`).
+* **Cross-check:** a separate scan by exact entry sum with `fastenum` (`search/scan_stretch_cap.py`,
+  cap `2cos(π/7)`, entry sums 11–20, `results/scan_cap_2cos_pi7.out`) finds exactly the same 32
+  golden-ratio maps, at entry sums 12 and 13. Its maps of stretch `2cos(π/7)` all have entry
+  sums 11–13. Up to entry sum 20 it finds nothing else at or below `2cos(π/7)`.
+* `search/verify_min_stretch.py` re-checks all 32 maps with the independent code of
+  `verify_counterexample.py`:
+  * own path code;
+  * train track two ways;
+  * homotopy equivalence by Nielsen reduction;
+  * exact sympy roots.
+
+  Output: `results/verify_min_stretch.out`, `VERIFIED`.
+* **Caveat:** the pruning uses floating point, with a margin of `1e-6`. It is not kernel-checked,
+  unlike `not_midas`.
+
+The 8 matrices, each realized by 4 maps. The 4 maps differ only in the orientation of the loop
+`a` in the images of `a` and of `d` (or `c`).
+
+| `|M|` | matrix rows `a…f` | one map |
+|---|---|---|
+| 12 | 120000 001000 000010 121000 001001 000100 | v↦1231: a↦b̄ab, b↦c, c↦e, d↦c̄b̄ab, e↦f̄c̄, f↦d̄ |
+| 12 | 120000 001000 000001 121000 000100 001010 | v↦1231: a↦b̄ab, b↦c, c↦f, d↦c̄b̄ab, e↦d̄, f↦ēc̄ |
+| 12 | 120000 000100 120100 000010 000101 001000 | v↦1312: a↦b̄ab, b↦d, c↦d̄b̄ab, d↦ē, e↦df̄, f↦c |
+| 12 | 120000 000100 120100 000001 001000 000110 | v↦1312: a↦b̄ab, b↦d, c↦d̄b̄ab, d↦f̄, e↦c, f↦dē |
+| 13 | 120000 001000 000010 122000 000001 001100 | v↦1232: a↦b̄ab, b↦c, c↦e, d↦c̄b̄abc, e↦f̄, f↦d̄c |
+| 13 | 120000 001000 000001 122000 001100 000010 | v↦1232: a↦b̄ab, b↦c, c↦f, d↦c̄b̄abc, e↦d̄c, f↦ē |
+| 13 | 120000 000100 120200 000010 000001 001100 | v↦1332: a↦b̄ab, b↦d, c↦d̄b̄abd, d↦ē, e↦f̄, f↦d̄c |
+| 13 | 120000 000100 120200 000001 001100 000010 | v↦1332: a↦b̄ab, b↦d, c↦d̄b̄abd, d↦f̄, e↦d̄c, f↦ē |
+
+Characteristic polynomials: `x(x+1)(x²−x−1)(x²−x+1)` for `|M| = 12`, and `x²(x²+1)(x²−x−1)` for
+`|M| = 13`. Up to the graph's symmetries (swapping `e ↔ f`; swapping `v2 ↔ v3`, which swaps
+`c ↔ d`), there is one matrix of each size.
+
+**Remark.** Each of these maps sends the loop `a` to a conjugate of itself (`a ↦ b̄ a^{±1} b`).
+So the induced outer automorphism fixes the conjugacy class of a primitive element, and it is
+*reducible* as an element of `Out(F₃)`, even though the transition matrix is irreducible. The
+conjecture as formalized asks only for an irreducible matrix, so these maps are admissible.
+
+### Minimal entry sum: `|M| = 10`, attained by exactly 16 maps, all of stretch tribonacci `≈ 1.839287`
+
+This comes from `fastenum` at entry sum 10 (`results/min_entry_sum_maps.out`); no valid map has
+entry sum `≤ 9`. The 16 maps also pass `verify_min_stretch.py`. They come from 4 matrices, again
+4 maps each:
+
+| vertex map | matrix rows `a…f` | one map |
+|---|---|---|
+| 2110 | 000011 001000 001101 010000 010000 110000 | a↦ef̄, b↦c̄, c↦df̄c̄, d↦b̄, e↦b̄, f↦b̄a |
+| 2110 | 000011 001000 001110 010000 110000 010000 | a↦ef̄, b↦c̄, c↦dēc̄, d↦b̄, e↦b̄a, f↦b̄ |
+| 3101 | 000011 000100 010000 001101 010000 110000 | a↦ēf, b↦d̄, c↦b̄, d↦cfd̄, e↦b, f↦ab |
+| 3101 | 000011 000100 010000 001110 110000 010000 | a↦ēf, b↦d̄, c↦b̄, d↦ced̄, e↦ab, f↦b |
+
+So, on this graph:
+
+| | entry sum | stretch |
+|---|---|---|
+| minimal entry sum | 10 | tribonacci ≈ 1.8393 (all 16 maps) |
+| minimal stretch | 12 (and 13) | golden ratio ≈ 1.6180 |
+
+The minimum stretch is attained only at entry sums 12 and 13, never at the minimum 10.
 
 ## How it was checked
 

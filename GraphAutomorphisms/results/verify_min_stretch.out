@@ -1,0 +1,3 @@
+stretch = golden ratio: 32 maps, all valid with the expected exact stretch; entry sums {12: 16, 13: 16}
+entry sum 10: 16 maps, all valid with the expected exact stretch; entry sums {10: 16}
+VERIFIED
