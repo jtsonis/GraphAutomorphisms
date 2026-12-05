@@ -1,0 +1,17 @@
+graph: V=3, edges e0:0->0 e1:0->0 e2:0->1 e3:1->1 e4:1->2 e5:2->2
+f (counterexample): phi=(2, 0, 0) emap=((11,), (11, 9, 7, 8), (9, 5), (4, 8, 11, 9, 5, 0), (0,), (2,))
+  graph map: True   entry sum: 15
+  irreducible: True   train track (turns): True   (iterates k<=8): True
+  homotopy equivalence (Nielsen): True   pi_1 images: [[-4], [-4, -3], [-4, 1], [1, 2, -1]]
+  charpoly: x*(x**2 + 1)*(x**3 - x**2 - 2*x + 1)   Perron root in [1, 2] ~ 1.8019377358
+f_min (minimal entry sum): phi=(1, 2, 0) emap=((6,), (5, 0, 4), (8, 10), (10,), (9, 5), (2,))
+  graph map: True   entry sum: 10
+  irreducible: True   train track (turns): True   (iterates k<=8): True
+  homotopy equivalence (Nielsen): True   pi_1 images: [[3], [1], [4], [4, 2, -4]]
+  charpoly: (x - 1)*(x**2 + x + 1)*(x**3 - x**2 - x - 1)   Perron root in [1, 2] ~ 1.8392867552
+exhaustive check, entry sums <= 10: {'assignments': 71373424, 'irreducible': 13504, 'below': 6080, 'below_tt': 1344, 'below_tt_he': 0, 'undecided': 0}
+  homotopy-equivalence cases decided by Stallings folding (Nielsen stuck): {True: 0, False: 448}
+VERIFIED
+extra witness, entry sum 13 (checks: graph map, irreducible, TT turns, TT iterates<=10, HE Nielsen, HE folding; pi_1 images): phi=(1, 0, 0) E=((6,), (8, 10, 9), (5, 0), (2,), (1,), (2, 1, 4, 6, 5))
+True True True True True True [[3], [4], [1, 2, -1], [2, -1, 3]]
+x*(x**2 + 1)*(x**3 - x**2 - 2*x + 1) 13 [[0, 0, 0, 1, 0, 0], [0, 0, 0, 0, 2, 1], [1, 0, 1, 0, 0, 0], [0, 1, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0], [1, 1, 2, 1, 0, 0]]

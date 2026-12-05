@@ -242,5 +242,11 @@ exhaustively up to its Ham–Song bound:
     entry sum is 9, attained only by maps of golden-ratio stretch. Its minimal stretch is the
     supergolden ratio `≈ 1.46557` (root of `x³ − x² − 1`), attained only at entry sum 10.
 
-So both counterexamples have the smallest possible rank, 3. A separating edge is not
-necessary for failure.
+* **Rank 4 (partial):** 12 graphs decided so far: 9 in the first search, 3 by `decide2.py`.
+  The third one, **`r4v3_00_00_01_11_12_22`**, is a **third counterexample**, see
+  **`results/COUNTEREXAMPLE_3.md`**. Its numbers are the same as here: minimal entry sum 10 with
+  tribonacci stretch, beaten by `2cos(π/7)` at entry sum 13. It is verified independently with
+  exact arithmetic but not yet formalized in Lean.
+
+So two counterexamples have the smallest possible rank, 3. A separating edge is not necessary
+for failure.
