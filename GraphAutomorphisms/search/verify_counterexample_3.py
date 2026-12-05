@@ -227,8 +227,62 @@ def nielsen_is_basis(words):
     return sorted(abs(w[0]) for w in words) == list(range(1, n + 1))
 
 
+def stallings_generates(words, n):
+    """Do the words (signed indices +-1..+-n) generate F_n? Stallings folding, written here
+    independently: build the wedge of the words' cycles at a base vertex, fold until
+    deterministic, and test for a single vertex with every label k = 1..n on one loop.
+    A generating n-tuple of F_n is a basis (F_n is Hopfian)."""
+    parent = {}
+
+    def find(x):
+        while parent.setdefault(x, x) != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    edges = set()
+    nxt = [1]
+    base = 0
+    for w in words:
+        if not w:
+            continue
+        cur = base
+        for i, x in enumerate(w):
+            if i == len(w) - 1:
+                v = base
+            else:
+                v = nxt[0]; nxt[0] += 1
+            a, b, k = (cur, v, x) if x > 0 else (v, cur, -x)
+            edges.add((a, k, b))
+            cur = v
+    changed = True
+    while changed:
+        changed = False
+        es = {(find(a), k, find(b)) for a, k, b in edges}
+        out, inc = {}, {}
+        for a, k, b in es:
+            if (a, k) in out and find(out[(a, k)]) != find(b):
+                parent[find(b)] = find(out[(a, k)]); changed = True; break
+            out[(a, k)] = b
+            if (b, k) in inc and find(inc[(b, k)]) != find(a):
+                parent[find(a)] = find(inc[(b, k)]); changed = True; break
+            inc[(b, k)] = a
+        edges = es
+    es = {(find(a), k, find(b)) for a, k, b in edges}
+    verts = {a for a, _, _ in es} | {b for _, _, b in es}
+    return verts == {find(base)} and sorted(k for _, k, _ in es) == list(range(1, n + 1))
+
+
 def homotopy_equivalence(phi, E):
-    return nielsen_is_basis(pi1_images(phi, E))
+    """Nielsen reduction; when the naive Nielsen procedure is stuck (None), decide by folding."""
+    imgs = pi1_images(phi, E)
+    r = nielsen_is_basis(imgs)
+    if r is None:
+        r = stallings_generates(imgs, len(GENS))
+        STATS_FOLD[r] += 1
+    return r
+
+
+STATS_FOLD = {True: 0, False: 0}
 
 
 def perron_exact(M):
@@ -328,6 +382,7 @@ def main():
                 rec(k + 1, budget - len(p), E + [tuple(p)])
         rec(0, s_max, [])
     say(f"exhaustive check, entry sums <= {s_max}: {stats}")
+    say(f"  homotopy-equivalence cases decided by Stallings folding (Nielsen stuck): {STATS_FOLD}")
     ok = stats["undecided"] == 0 and not any("VALID MAP WITH" in s for s in out)
     say("VERIFIED" if ok else "NOT VERIFIED")
     return 0 if ok else 1
