@@ -20,3 +20,4 @@ COUNTEREXAMPLE r4v3_00_00_01_12_12_22: stretch 1.570147312196 [x**5 - x**4 - x**
 => r4v4_00_00_01_12_12_23_33: COUNTEREXAMPLE  (467.6s)
 COUNTEREXAMPLE r4v4_00_00_01_12_12_23_33: stretch 1.618033988750 [x**2 - x - 1] < lambda_m 1.729503286012; sum 15
 => r4v4_00_00_01_12_13_22_33: holds (matrix enumeration below lambda_m)  (86.4s)
+=> r4v4_00_00_01_12_13_23_23: TIMEOUT after 1800s (undecided)
