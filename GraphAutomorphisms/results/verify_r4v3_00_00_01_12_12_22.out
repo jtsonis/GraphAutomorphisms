@@ -1,0 +1,14 @@
+graph r4v3_00_00_01_12_12_22: V=3, edges e0:0->0 e1:0->0 e2:0->1 e3:1->2 e4:1->2 e5:2->2
+f (counterexample): phi=(2, 1, 0) emap=((7, 5, 2, 4, 8), (10,), (7,), (5, 2), (5,), (0,))
+  graph map: True   entry sum: 11
+  irreducible: True   train track (turns): True   (iterates k<=8): True
+  homotopy equivalence (Nielsen): True   pi_1 images: [[2, 3], [4], [-2], [2, 1, -2]]
+  charpoly: (x + 1)*(x**5 - x**4 - x**2 - 1)   Perron root in [1, 2] ~ 1.5701473122
+f_min (minimal entry sum): phi=(2, 1, 0) emap=((10,), (7, 8), (7,), (5, 0), (8, 7, 5), (2,))
+  graph map: True   entry sum: 10
+  irreducible: True   train track (turns): True   (iterates k<=8): True
+  homotopy equivalence (Nielsen): True   pi_1 images: [[4], [3], [3, -1], [1, 2, -1]]
+  charpoly: x**6 - x**5 - x**4 + x**3 - x**2 - 1   Perron root in [1, 2] ~ 1.5843867968
+exhaustive check, entry sums <= 10: {'cut': 872592, 'assignments': 27364968, 'irreducible': 3776, 'below': 3776, 'below_tt': 0, 'below_tt_he': 0, 'undecided': 0}
+  homotopy-equivalence cases decided by Stallings folding (Nielsen stuck): {True: 0, False: 0}
+VERIFIED
