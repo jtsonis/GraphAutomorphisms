@@ -8,8 +8,9 @@ Same checks as verify_counterexample.py (own path code; train track by turn clos
 iterates; homotopy equivalence by Nielsen reduction, falling back to an independent Stallings
 folding; exact sympy roots), with the exhaustive range entry sum <= |f_min|.  Exhaustive part:
 partial assignments whose Perron root (unassigned rows zero) already exceeds lambda_f + 1e-6 are
-cut, which is sound because the Perron root is monotone in the entries; 'assignments' then
-counts complete assignments that survived the cut."""
+cut, which is sound because the Perron root is monotone in the entries; so are partial assignments
+that can no longer cover every edge within the remaining entry-sum budget (an irreducible matrix
+has no zero column). 'assignments' counts complete assignments that survived the cuts."""
 from __future__ import annotations
 
 import itertools
@@ -380,6 +381,10 @@ def main():
                 if len(p) + rem > budget:
                     break
                 E2 = E + [tuple(p)]
+                covered = {d >> 1 for row in E2 for d in row}
+                if NE - len(covered) > budget - len(p):
+                    stats["cut"] += 1   # cannot cover every edge: no completion is irreducible
+                    continue
                 if k >= 1:
                     P = np.zeros((NE, NE))
                     for i, row in enumerate(E2):
