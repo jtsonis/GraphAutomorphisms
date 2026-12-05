@@ -248,3 +248,31 @@ So the least stretch is not attained at the least entry sum.
 * A subagent (branch `second-counterexample`) is searching for a second counterexample graph:
   `r3v4_01_01_02_13_23_23`, the barbell, then rank 4, using a generalized version of the matrix
   method.
+
+## 2026-12-05 — Milestone 6: a second counterexample; rank 2 and rank 3 complete
+
+* A subagent (branch `second-counterexample`, merged) generalized the matrix enumeration to any
+  graph:
+  * `search/matenum3.c` enumerates matrices once for all vertex maps, with exact Perron-root
+    pruning, row parity and an irreducibility-reachability cut. It reproduces the 32 golden maps
+    in 14 s.
+  * `search/decide2.py` decides a graph in one run.
+  * `search/crosscheck_mat.py` cross-checks against `fastenum` for entry sums up to 15.
+* **Second counterexample: `r3v4_01_01_02_13_23_23`** (two bigons joined by two edges; no loop,
+  no bridge). Details are in `results/COUNTEREXAMPLE_2.md`.
+  * Minimal entry sum 9, where all 32 maps have golden-ratio stretch.
+  * Minimal stretch: supergolden `≈ 1.46557`, attained only by 16 maps at entry sum 10 (one
+    orbit under the graph's 16 automorphisms).
+  * `search/verify_counterexample_2.py` checks it with exact arithmetic, independently of the new
+    tools (it exhaustively checks all entry sums ≤ 9): `VERIFIED`. Re-run by the main session
+    with the same result.
+* **Barbell:** no irreducible expanding train track homotopy equivalence exists (proof sketch in
+  `results/SECOND_SEARCH_NOTES.md`, plus a computation up to cap 4). So the conjecture holds
+  there vacuously, and **rank 2 is complete**.
+* **Rank 3 is complete:** 13 graphs hold, 2 fail.
+* The earlier guess that bridges cause the failure is refuted.
+
+### Next ideas
+* Lean: formalize the second counterexample with the `gen_counterexample.py` pipeline. Its finite
+  range (entry sum ≤ 9) is smaller than the first one's.
+* Rank 4 with `decide2.py`.

@@ -231,12 +231,16 @@ The minimum stretch is attained only at entry sums 12 and 13, never at the minim
 Core graphs (connected, every vertex of valence ≥ 3) up to isomorphism, each checked
 exhaustively up to its Ham–Song bound:
 
-* **Rank 2:** the conjecture holds for the 2-rose and the 3-onion. The barbell has no
-  irreducible expanding train track map with entry sum ≤ 13.
-* **Rank 3:** it holds for 12 of the 15 graphs. `r3v4_00_01_12_13_23_23` is this counterexample.
-  The search stopped there, as instructed, so `r3v4_01_01_02_13_23_23` was not checked. `K₄` was
-  already proved in Lean (`Tetrahedron.lean`).
+* **Rank 2 (complete):** the conjecture holds for the 2-rose and the 3-onion. The barbell has no
+  irreducible expanding train track homotopy equivalence at all, so it holds there vacuously.
+  This is a proof sketch plus a computation, in `results/SECOND_SEARCH_NOTES.md`.
+* **Rank 3 (complete):** it holds for 13 of the 15 graphs (`K₄` is proved in Lean,
+  `Tetrahedron.lean`). It **fails for two**:
+  * `r3v4_00_01_12_13_23_23`: this file.
+  * `r3v4_01_01_02_13_23_23`: found 2026-12-05, see **`results/COUNTEREXAMPLE_2.md`**. That
+    graph is two bigons joined by two edges; it has no loop and no separating edge. Its minimal
+    entry sum is 9, attained only by maps of golden-ratio stretch. Its minimal stretch is the
+    supergolden ratio `≈ 1.46557` (root of `x³ − x² − 1`), attained only at entry sum 10.
 
-So this is a smallest-rank counterexample. The rank-2 barbell is the only possible exception,
-and there the conjecture would hold vacuously if it has no train track map at all. Like the
-barbell, the counterexample graph has a separating edge (the bridge `e1`).
+So both counterexamples have the smallest possible rank, 3. A separating edge is not
+necessary for failure.
