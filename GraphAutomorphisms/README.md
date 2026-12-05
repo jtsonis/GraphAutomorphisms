@@ -1,5 +1,3 @@
-# PerronFrobenius
-
 ## GitHub configuration
 
 To set up your new GitHub repository, follow these steps:
