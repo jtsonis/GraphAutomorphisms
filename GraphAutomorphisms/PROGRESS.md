@@ -310,3 +310,31 @@ So the least stretch is not attained at the least entry sum.
   `#print axioms TrainTrack.LoopTriangle.midas` gives `propext`, `Classical.choice`,
   `Quot.sound`. It is now on main and in the lakefile roots, so a full rebuild from scratch takes
   about an hour longer.
+
+## 2026-12-05 — Milestone 8: rank-4 scan, more counterexamples
+
+* **Rank-4 scan.** `search/run_rank4_decide2.py` now has `--no-stop` and `--reverse` options. A
+  forward run and a reverse run go at the same time. Before each graph the driver re-reads every
+  log, so the two runs never decide the same graph twice.
+  * So far 28 of 102 rank-4 graphs are decided: **4 counterexamples**, 20 where Midas holds, and
+    4 timeouts (undecided within 30–60 min).
+  * Running log: `results/COUNTEREXAMPLES_RANK4.md`.
+* **New counterexamples**, each re-checked by the independent verifier `search/verify_generic.py`:
+  * `r4v3_00_00_01_12_12_22`: stretch ≈ 1.57015 (`x⁵−x⁴−x²−1`) at entry sum 11. The least
+    stretch at the minimal entry sum 10 is ≈ 1.58439. **VERIFIED.**
+  * `r4v3_00_00_01_12_12_12`: the golden ratio at entry sum 13, against `2cos(π/7)` at the
+    minimal entry sum 12. **VERIFIED.**
+  * `r4v4_00_00_01_12_12_23_33`: the golden ratio at entry sum 15, against ≈ 1.72950 at the
+    minimal entry sum 14. Verification is running (an exhaustive range of entry sums `≤ 14`).
+* **`verify_generic.py`** reads the graph from `search_log_2.csv` and the witness from
+  `COUNTEREXAMPLE_2_RAW.txt`. Besides the monotone partial-Perron cut, it uses a sound *cover
+  cut*: if the rows still to be assigned cannot cover every edge, some column will be zero, so
+  the matrix is reducible and the branch is cut. On `r4v3_00_00_01_11_12_22` this took the number
+  of assignments from 44M down to 1.46M.
+* **Observation:** every rank-4 counterexample so far has two loops at one vertex, attached to
+  the rest of the graph by a bridge. The pattern is not sufficient: `r4v4_00_00_01_12_13_22_33`
+  has it, and Midas holds there.
+
+### Next ideas
+* Retry the timed-out graphs with a longer limit, or with `matenum3` split over several parts.
+* Test the "two loops plus a bridge" pattern on rank 5 with a targeted search.
