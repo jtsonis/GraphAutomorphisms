@@ -1,0 +1,22 @@
+98 rank-4 graphs to decide
+=> r4v3_00_00_01_12_12_12: COUNTEREXAMPLE  (29.7s)
+COUNTEREXAMPLE r4v3_00_00_01_12_12_12: stretch 1.618033988750 [x**2 - x - 1] < lambda_m 1.801937735805; sum 13
+=> r4v3_00_00_01_12_12_22: COUNTEREXAMPLE  (3.1s)
+COUNTEREXAMPLE r4v3_00_00_01_12_12_22: stretch 1.570147312196 [x**5 - x**4 - x**2 - 1] < lambda_m 1.584386796760; sum 11
+=> r4v3_00_01_01_01_02_22: holds (matrix enumeration below lambda_m)  (9.0s)
+=> r4v3_00_01_01_01_12_22: holds (matrix enumeration below lambda_m)  (5.6s)
+=> r4v3_00_01_01_02_02_12: holds (matrix enumeration below lambda_m)  (77.5s)
+=> r4v3_00_01_01_02_11_22: holds (matrix enumeration below lambda_m)  (3.3s)
+=> r4v3_00_01_01_02_12_12: holds (matrix enumeration below lambda_m)  (64.9s)
+=> r4v3_00_01_01_02_12_22: holds (matrix enumeration below lambda_m)  (18.1s)
+=> r4v3_00_01_01_12_12_12: holds (matrix enumeration below lambda_m)  (40.9s)
+=> r4v3_00_01_01_12_12_22: holds (matrix enumeration below lambda_m)  (10.6s)
+=> r4v3_00_01_02_11_12_22: holds (matrix enumeration below lambda_m)  (9.2s)
+=> r4v3_00_01_02_12_12_12: holds (matrix enumeration below lambda_m)  (45.2s)
+=> r4v3_00_01_12_12_12_12: holds (matrix enumeration below lambda_m)  (28.7s)
+=> r4v3_01_01_01_02_02_02: holds (matrix enumeration below lambda_m)  (114.2s)
+=> r4v3_01_01_01_02_02_12: holds (matrix enumeration below lambda_m)  (108.1s)
+=> r4v3_01_01_02_02_12_12: holds (matrix enumeration below lambda_m)  (107.8s)
+=> r4v4_00_00_01_12_12_23_33: COUNTEREXAMPLE  (467.6s)
+COUNTEREXAMPLE r4v4_00_00_01_12_12_23_33: stretch 1.618033988750 [x**2 - x - 1] < lambda_m 1.729503286012; sum 15
+=> r4v4_00_00_01_12_13_22_33: holds (matrix enumeration below lambda_m)  (86.4s)
