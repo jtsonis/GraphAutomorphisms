@@ -1,2 +1,3 @@
 graph,rank,V,E,edges,min_entry_sum,maps_at_min,min_stretch_at_min,minpoly_at_min,hamsong_bound,searched_up_to,irr_tt_maps_by_sum,global_min_stretch_found,complete,verdict,seconds,method
 r3v4_01_01_02_13_23_23,3,4,6,0-1 0-1 0-2 1-3 2-3 2-3,9,32,1.618033988750,x**2 - x - 1,,"all stretch <= lambda_m (sums found [9, 10, 11, 12])",7:0;8:0;9:80,1.465571231877,True,COUNTEREXAMPLE,51.2,fastenum(m)+matenum3(cap=lambda_m)
+r2v2_00_01_11,2,2,3,0-0 0-1 1-1,,,,,,"matenum3 cap 4: 31936 irr TT maps, 0 homotopy equivalences",,,True,holds vacuously: no irreducible expanding train-track homotopy equivalence exists (proof in SECOND_SEARCH_NOTES.md),,proof (legal commutator loop + Nielsen) ; matenum3 cap 2.5 and 4

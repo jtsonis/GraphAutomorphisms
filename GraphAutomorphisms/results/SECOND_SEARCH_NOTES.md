@@ -71,5 +71,52 @@ The first counterexample graph was used only for validation. It is not logged as
 
 ## Not done (stopped after the counterexample, as instructed)
 
-* Rank-2 barbell: see the addendum below if present.
 * Rank-4 graphs: not started.
+
+## Addendum: the rank-2 barbell has no valid map at all (so Midas holds vacuously there)
+
+Barbell `r2v2_00_01_11`: loop `a` at `v0`, bridge `c : v0 → v1`, loop `b` at `v1`.
+
+**Computation.** `matsearch2.py "2; 0-0 0-1 1-1" CAP` was run.
+* With `CAP = 2.5`: 160 irreducible train track maps, none a homotopy equivalence.
+* With `CAP = 4`: 31 936 irreducible train track maps, again none a homotopy equivalence.
+
+So no valid map has stretch ≤ 4. A run with `CAP = 6` aborted: a row exceeded the path-length
+limit `MAXLEN = 64` of `matenum3.c`, so that cap is not covered by the computation.
+
+**Proof that no valid map exists (any stretch).** Suppose `f` is an irreducible expanding train
+track homotopy equivalence of the barbell.
+
+1. *Every turn taken by an iterate `f^k(e)` is legal.* Its `Df^j`-images are turns taken by
+   `f^{k+j}(e)`, which is reduced by the train track property. So they are never degenerate.
+2. *`f^k(c)` crosses `c` at least 3 times for some `k`.* The transition matrix `M` is irreducible
+   with `ρ(M) > 1`, so `(M^k)_{cc}` is unbounded.
+3. *All four turns `{c_out, a_out}`, `{c_out, a_in}`, `{c_in, b_out}`, `{c_in, b_in}` are legal.*
+   - In a reduced path in the barbell, the crossings of the bridge alternate `c, c̄, c, …`.
+   - Between `c̄` and the next `c` there is `a^n` with `n ≠ 0`, and between `c` and the next
+     `c̄` there is `b^m` with `m ≠ 0`.
+   - With at least 3 crossings, `f^k(c)` contains a segment `c̄ a^{±n} c` and a segment
+     `c b^{±m} c̄`.
+   - The segment `c̄ a^n c` takes the turns `{c_out, a_out}` and `{a_in, c_out}`. The segment
+     `c̄ ā^n c` takes the same two turns, in the other order. The same holds at `v1`.
+   - By step 1, all four turns are legal.
+4. *The commutator loop is legal.* With basepoint `v0`, `π₁ = ⟨x = a, y = c b c̄⟩`. The loop
+   `γ = a c b c̄ ā c b̄ c̄` represents `[x, y]` and is cyclically reduced. Cyclically, it takes
+   exactly the four turns of step 3, so it is a legal loop.
+5. Hence `f^k(γ)` is again a legal, cyclically reduced loop. Its edge length is the sum of the
+   row sums of `M^k` over the edges of `γ`, which is unbounded.
+6. But `f` is a homotopy equivalence, so it induces an automorphism of `F₂` (after a change of
+   basepoint). By Nielsen's theorem, every automorphism of `F₂` maps `[x, y]` to a conjugate of
+   `[x, y]^{±1}`. So the free homotopy class of `f^k(γ)` is that of `γ^{±1}`. Its unique
+   cyclically reduced representative has length 8. This contradicts step 5.
+
+So the barbell carries no irreducible expanding train track homotopy equivalence. Then
+`MidasConjecture` holds for it vacuously: its hypothesis `∃ f, f.IsIrreducibleTrainTrack` is
+false.
+
+This completes rank 2. The conjecture holds for the 2-rose, the 3-onion (theta graph), and the
+barbell (vacuously).
+
+The argument uses rank 2 in an essential way, through Nielsen's commutator theorem. It does not
+forbid valid maps on other graphs with a bridge: the first counterexample graph has a bridge and
+carries valid maps.
