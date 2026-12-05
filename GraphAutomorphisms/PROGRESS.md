@@ -238,9 +238,13 @@ So the least stretch is not attained at the least entry sum.
   kernel-checked.
 
 ### Next ideas
-* Lean: prove that one golden-ratio map is an irreducible expanding train track homotopy
-  equivalence with stretch `< 1.62`. Together with `stretch_ge_of_le_ten`, this gives a
-  kernel-checked counterexample with a much larger gap.
+* Done: `GoldenMap.lean` proves that the golden-ratio map `gMap` (entry sum 12) is an irreducible
+  expanding train track homotopy equivalence with stretch `< 1.61811`, and gives `not_midas_golden`
+  (gap about 0.19). Two parameters of `gen_counterexample.py`'s template had to change: this matrix
+  is primitive only at `M⁸` (not `M⁵`), and the expanding certificate is `certR 5 3 2`.
+* Open: a kernel-checked proof that the golden ratio is the *minimum* stretch. This would need a
+  Lean version of the matrix enumeration (about 300k leaves; the float pruning would have to
+  become exact rational Collatz–Wielandt certificates).
 * A subagent (branch `second-counterexample`) is searching for a second counterexample graph:
   `r3v4_01_01_02_13_23_23`, the barbell, then rank 4, using a generalized version of the matrix
   method.
