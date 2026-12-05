@@ -1,0 +1,11 @@
+graph r4v4_00_00_01_12_12_23_33: V=4, edges e0:0->0 e1:0->0 e2:0->1 e3:1->2 e4:1->2 e5:2->3 e6:3->3
+f (counterexample): phi=(3, 2, 0, 0) emap=((11, 7, 5, 2, 4, 6, 10), (12,), (11,), (9, 5), (7, 5), (2,), (0,))
+  graph map: True   entry sum: 15
+  irreducible: True   train track (turns): True   (iterates k<=8): True
+  homotopy equivalence (Nielsen): True   pi_1 images: [[2], [4], [3], [-3, 2, 1, -2, 3]]
+  charpoly: x**2*(x + 1)*(x**2 + 1)*(x**2 - x - 1)   Perron root in [1, 2] ~ 1.6180339887
+f_min (minimal entry sum): phi=(3, 2, 0, 0) emap=((12,), (11, 7, 8, 10), (11,), (7, 5), (9, 5, 0), (0,), (0, 2))
+  graph map: True   entry sum: 14
+  irreducible: True   train track (turns): True   (iterates k<=8): True
+  homotopy equivalence (Nielsen): True   pi_1 images: [[4], [3], [-3, 1], [1, 1, 2, -1]]
+  charpoly: (x - 1)*(x**6 - x**5 - x**4 + x**3 - 3*x**2 + 2*x - 2)   Perron root in [1, 2] ~ 1.7295032860
