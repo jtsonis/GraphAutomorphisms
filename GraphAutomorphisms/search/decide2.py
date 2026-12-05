@@ -130,6 +130,8 @@ def main():
               f"< lambda_m {float(info[3]):.12f}; sum {sum(map(sum, M))}")
         for phi, e in fs:
             print("   ", phi, e)
+        if a.nolog:
+            return 2
         with open(os.path.join(RESULTS, "COUNTEREXAMPLE_2_RAW.txt"), "a") as fh:
             for rr, MM, ffs in info[1]:
                 for phi, e in ffs:
