@@ -1,0 +1,7 @@
+102 rank-4 graphs to decide
+=> r4v3_00_00_01_01_12_22: holds (matrix enumeration below lambda_m)  (8.6s)
+=> r4v3_00_00_01_02_11_22: holds (matrix enumeration below lambda_m)  (1.6s)
+=> r4v3_00_00_01_02_12_12: holds (matrix enumeration below lambda_m)  (34.2s)
+=> r4v3_00_00_01_11_12_22: COUNTEREXAMPLE  (4.7s)
+COUNTEREXAMPLE r4v3_00_00_01_11_12_22: stretch 1.801937735805 [x**3 - x**2 - 2*x + 1] < lambda_m 1.839286755214; sum 13
+STOP: counterexample found
